@@ -1,0 +1,32 @@
+services:
+  scorecoach:
+    build: .
+    container_name: sure-scorecoach
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - SCORECOACH_DB_PATH=/app/data/scorecoach_events.db
+    volumes:
+      - scorecoach_data:/app/data
+    ports:
+      - "8000:8000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: sure-scorecoach-caddy
+    restart: unless-stopped
+    depends_on:
+      - scorecoach
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  scorecoach_data:
+  caddy_data:
+  caddy_config:
