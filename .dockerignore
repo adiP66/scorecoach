@@ -1,0 +1,41 @@
+# Git & docs (not needed in runtime image)
+.git
+.gitignore
+README.md
+docs
+deploy
+*.odt
+*.docx
+*.pdf
+*.md
+
+# Secrets & local DBs
+.env
+.env.*
+backend/.env
+backend/.env.*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+*.pem
+*.key
+
+# Python caches & venv
+backend/.venv
+backend/.pytest_cache
+backend/tests
+backend/static
+**/__pycache__
+**/*.py[cod]
+
+# Node / Vite local artifacts (rebuilt cleanly inside Stage 1)
+frontend/node_modules
+frontend/dist
+frontend/dist-ssr
+*.log
+
+# OS / IDE
+.DS_Store
+.vscode
+.idea
