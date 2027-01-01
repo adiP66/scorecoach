@@ -86,6 +86,7 @@ export interface CardShieldPlan {
   next_statement_date: string
   safe_paydown_date: string
   reporting_warning: string
+  google_calendar_url: string
 }
 
 export interface GuardrailAlert {

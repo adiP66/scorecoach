@@ -106,7 +106,7 @@ export const REDDIT_QUOTES: RedditQuoteItem[] = [
       'Unknowingly I reached credit utilisation of 45% then prepaid it before my statement generation date 20 April, but still got credit score down. Replies: reported weekly since April 1.',
     appFixTitle: 'Early T-5 Shield & Mid-Cycle Alert',
     appFixDesc:
-      'Generates .ics reminders 5 days ahead of reporting and warns against mid-cycle spikes.',
+      'Creates 1-click Google Calendar reminders (and .ics downloads) 5 days ahead of reporting and warns against mid-cycle spikes.',
     tryPresetId: 'salaried_high_util',
     jumpToStep: 2,
   },

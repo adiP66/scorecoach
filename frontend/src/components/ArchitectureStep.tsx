@@ -79,7 +79,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
               </div>
               <div className="text-sm font-bold text-[#0F172A]">2. FastAPI + CRIF Engine</div>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Stateless REST endpoints (/api/analyze, /api/crif/pull, /api/crif/parse-pdf, /api/reminder, /api/coach, /api/events) backed by Pydantic v2 and a 15-test pytest suite.
+                Stateless REST endpoints (/api/analyze, /api/crif/pull, /api/crif/parse-pdf, /api/reminder, /api/coach, /api/events) backed by Pydantic v2 and a 16-test pytest suite.
               </p>
             </div>
 
@@ -111,7 +111,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
                 ['POST /api/crif/*', 'Consent-gated Sandbox pull or AES CRIF B2C PDF parsing'],
                 ['POST /api/analyze', 'Computes card splits, T-5 shields, loan mix & DPD drag'],
                 ['POST /api/coach', 'Multi-turn AI Chat grounded on exact user portfolio'],
-                ['POST /api/reminder', 'Streams RFC 5545 .ics pre-reporting calendar alerts'],
+                ['POST /api/reminder', 'Streams RFC 5545 .ics alerts (alongside 1-click Google Calendar links)'],
                 ['POST /api/events', 'Logs anonymized funnel steps + 50/50 A/B variant'],
               ].map(([title, desc]) => (
                 <div key={title} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3">
@@ -154,7 +154,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
                 <strong className="text-[#0F172A]">Loan Credit-Mix &amp; DPD Diagnostics:</strong> Evaluates secured vs. unsecured mix, flags high-APR personal/BNPL loans, and surfaces 30+/60+ DPD drag separately from card allocation.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">Early Reporting Shield:</strong> Generates T-5 .ics calendar alerts ahead of statement generation to account for 2026 weekly/mid-cycle reporting.
+                <strong className="text-[#0F172A]">Early Reporting Shield:</strong> Generates 1-click Google Calendar T-5 reminders (plus .ics downloads) ahead of statement generation to account for 2026 weekly/mid-cycle reporting.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
                 <strong className="text-[#0F172A]">Context-Aware Mistake Guardrails:</strong> Simulates closing an oldest card (limit shrinkage + age), context-aware hard inquiries (safe window vs. cooldown), minimum-due traps, and unused BNPL lines.
@@ -193,7 +193,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
                 <strong className="text-[#0F172A]">Built-In Adoption Telemetry:</strong> Tracks funnel steps plus live 50/50 A/B copy conversion (750+ Focus vs. Trap Shield) in /api/funnel via SQLite today.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">Planned 10x Scale Path:</strong> FastAPI calculation is already stateless; next scale steps are migrating SQLite → Postgres, caching bureau summaries in Redis, and adding async T-5 notifications via Celery/SQS (currently T-5 .ics downloads).
+                <strong className="text-[#0F172A]">Planned 10x Scale Path:</strong> FastAPI calculation is already stateless; next scale steps are migrating SQLite → Postgres, caching bureau summaries in Redis, and adding async T-5 notifications via Celery/SQS (currently 1-click Google Calendar + .ics).
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
                 <strong className="text-[#0F172A]">Production Bureau Integration:</strong> Pluggable adapter routes to live RBI CICRA B2B endpoints via <code className="font-mono">CRIF_API_URL</code> + <code className="font-mono">CRIF_API_KEY</code> while supporting direct CRIF PDF uploads today.

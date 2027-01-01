@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Download,
   Layers,
   ShieldAlert,
   TrendingUp,
@@ -20,6 +21,7 @@ interface CoachStepProps {
   result: AnalyzeResponse
   onBudgetChange: (nextBudget: number) => void
   onGuardrailChange: (nextGuardrails: GuardrailToggles) => void
+  onGoogleCalendar: (cardName: string, amount: number) => void
   onDownloadIcs: (cardName: string, amount: number, statementDay: number) => void
   onLaunchAiChat: (question: string, intent: ChatIntent) => void
   onBack: () => void
@@ -50,11 +52,50 @@ function utilBadgeStyle(utilPct: number) {
   }
 }
 
+interface CalendarAlertButtonsProps {
+  googleCalendarUrl: string
+  onGoogleCalendar: () => void
+  onDownloadIcs: () => void
+}
+
+function CalendarAlertButtons({
+  googleCalendarUrl,
+  onGoogleCalendar,
+  onDownloadIcs,
+}: CalendarAlertButtonsProps) {
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+      {googleCalendarUrl && (
+        <a
+          href={googleCalendarUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onGoogleCalendar}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#15803D] transition hover:bg-[#16A34A] hover:text-white"
+        >
+          <CalendarPlus className="h-3.5 w-3.5 shrink-0" />
+          Google Calendar
+        </a>
+      )}
+      <button
+        type="button"
+        onClick={onDownloadIcs}
+        title="Download .ics file for Apple Calendar or Outlook"
+        className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-2 py-1.5 text-xs font-medium text-[#475569] transition hover:border-[#16A34A]/50 hover:text-[#15803D]"
+      >
+        <Download className="h-3 w-3 shrink-0" />
+        .ics
+      </button>
+    </div>
+  )
+}
+
 export function CoachStep({
   request,
   result,
   onBudgetChange,
   onGuardrailChange,
+  onGoogleCalendar,
   onDownloadIcs,
   onLaunchAiChat,
   onBack,
@@ -438,14 +479,11 @@ export function CoachStep({
                     </span>
                     <span className="text-[#64748B]"> by {card.safe_paydown_date}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onDownloadIcs(card.name, recommendedPay, stmtIdx)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:border-[#16A34A]/50 hover:text-[#15803D]"
-                  >
-                    <CalendarPlus className="h-3.5 w-3.5 text-[#16A34A]" />
-                    .ics
-                  </button>
+                  <CalendarAlertButtons
+                    googleCalendarUrl={card.google_calendar_url}
+                    onGoogleCalendar={() => onGoogleCalendar(card.name, recommendedPay)}
+                    onDownloadIcs={() => onDownloadIcs(card.name, recommendedPay, stmtIdx)}
+                  />
                 </div>
               </div>
             )
@@ -672,14 +710,11 @@ export function CoachStep({
                           </div>
                           <p className="text-[#475569] leading-snug">{c.reporting_warning}</p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => onDownloadIcs(c.name, recommendedPay, stmtIdx)}
-                          className="inline-flex shrink-0 self-start sm:self-auto items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-2.5 py-1.5 font-medium text-[#334155] hover:border-[#16A34A]/50 hover:text-[#15803D]"
-                        >
-                          <CalendarPlus className="h-3.5 w-3.5 text-[#16A34A]" />
-                          Alert
-                        </button>
+                        <CalendarAlertButtons
+                          googleCalendarUrl={c.google_calendar_url}
+                          onGoogleCalendar={() => onGoogleCalendar(c.name, recommendedPay)}
+                          onDownloadIcs={() => onDownloadIcs(c.name, recommendedPay, stmtIdx)}
+                        />
                       </div>
                     )
                   })}

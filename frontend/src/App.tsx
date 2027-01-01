@@ -189,10 +189,18 @@ export function App() {
     void runAnalysis(updated)
   }
 
+  const handleTrackGoogleCalendar = (cardName: string, amount: number) => {
+    void trackEvent('reminder_downloaded', variant, {
+      channel: 'google_calendar',
+      cardName,
+      amount,
+    })
+  }
+
   const handleDownloadIcs = async (cardName: string, amount: number, statementDay: number) => {
     try {
       await downloadReminderIcs(cardName, amount, statementDay)
-      void trackEvent('reminder_downloaded', variant, { cardName, amount })
+      void trackEvent('reminder_downloaded', variant, { channel: 'ics', cardName, amount })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not download calendar alert')
     }
@@ -372,6 +380,7 @@ export function App() {
             result={result}
             onBudgetChange={handleBudgetChange}
             onGuardrailChange={handleGuardrailChange}
+            onGoogleCalendar={handleTrackGoogleCalendar}
             onDownloadIcs={handleDownloadIcs}
             onLaunchAiChat={(q, intent) => void handleAskInChat(q, intent, true)}
             onBack={() => setStep(1)}

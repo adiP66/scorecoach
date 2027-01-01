@@ -93,6 +93,7 @@ class CardShieldPlan(BaseModel):
     next_statement_date: date
     safe_paydown_date: date
     reporting_warning: str
+    google_calendar_url: str = ""
 
 
 class GuardrailAlert(BaseModel):

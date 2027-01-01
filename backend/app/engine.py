@@ -6,6 +6,7 @@ import calendar
 from datetime import date, timedelta
 from typing import Optional
 
+from .ics import build_google_calendar_url_for_dates
 from .schemas import (
     AllocationSummary,
     AnalyzeRequest,
@@ -674,6 +675,9 @@ def analyze_profile(req: AnalyzeRequest) -> AnalyzeResponse:
         else:
             warning = f"Healthy utilization ({util_pct:.1f}%). Clear full bill before due date."
 
+        recommended_pay = max(paid, pay_30)
+        gcal_url = build_google_calendar_url_for_dates(card.name, recommended_pay, stmt_dt, safe_dt)
+
         card_plans.append(
             CardShieldPlan(
                 name=card.name,
@@ -689,6 +693,7 @@ def analyze_profile(req: AnalyzeRequest) -> AnalyzeResponse:
                 next_statement_date=stmt_dt,
                 safe_paydown_date=safe_dt,
                 reporting_warning=warning,
+                google_calendar_url=gcal_url,
             )
         )
 

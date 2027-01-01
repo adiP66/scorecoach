@@ -530,3 +530,54 @@ def test_pre_deploy_guards_and_midpoint_tier(tmp_path, monkeypatch):
         assert client.post("/api/coach", json=payload, headers={"X-Forwarded-For": "203.0.113.11"}).status_code == 200
     _COACH_HITS.clear()
 
+
+def test_google_calendar_url_generation():
+    from urllib.parse import parse_qs, urlparse
+
+    from app.ics import build_google_calendar_url
+
+    req = AnalyzeRequest(
+        mode="cardholder",
+        current_score=712,
+        extra_budget_inr=25_000,
+        reference_date=date(2026, 12, 21),
+        cards=[
+            CreditCardInput(
+                name="HDFC Millennia",
+                credit_limit=120_000,
+                current_balance=78_000,
+                statement_day=18,
+                apr_pct=42.0,
+            ),
+            CreditCardInput(
+                name="Axis Ace",
+                credit_limit=100_000,
+                current_balance=5_000,
+                statement_day=24,
+                apr_pct=38.0,
+            ),
+        ],
+    )
+    res = analyze_profile(req)
+    hdfc_url = res.card_plans[0].google_calendar_url
+    parsed = urlparse(hdfc_url)
+    assert parsed.scheme == "https"
+    assert parsed.netloc == "calendar.google.com"
+    assert parsed.path == "/calendar/render"
+    qs = parse_qs(parsed.query)
+    assert qs["action"] == ["TEMPLATE"]
+    assert qs["ctz"] == ["Asia/Kolkata"]
+    assert qs["dates"] == ["20270113T090000/20270113T093000"]
+    assert "INR 42,000" in qs["text"][0]
+    assert "HDFC Millennia" in qs["text"][0]
+
+    # Zero-paydown card (<30% with 0 budget) falls back gracefully to <10% check copy
+    zero_req = req.model_copy(update={"extra_budget_inr": 0, "cards": [req.cards[1]]})
+    zero_res = analyze_profile(zero_req)
+    axis_qs = parse_qs(urlparse(zero_res.card_plans[0].google_calendar_url).query)
+    assert "under 10%" in axis_qs["text"][0]
+
+    # Wrapper helper with explicit statement_day matches
+    direct_url = build_google_calendar_url("HDFC Millennia", 42_000, 18, date(2026, 12, 21))
+    assert direct_url == hdfc_url
+
