@@ -263,13 +263,13 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#F7FAF8] text-[#0F172A]">
       {/* Minimalist Pill Header */}
-      <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 pt-5 pb-3 sm:px-6">
+      <header className="mx-auto flex max-w-5xl flex-col gap-2.5 px-3.5 pt-4 pb-2 sm:px-6 sm:pt-5 sm:pb-3 md:flex-row md:items-center md:justify-between">
         <button
           type="button"
           onClick={() => setStep(1)}
-          className="inline-flex items-center gap-2.5 rounded-full border border-[#DCE5DF] bg-white px-4 py-2 shadow-2xs transition hover:border-[#16A34A]/40"
+          className="inline-flex self-start items-center gap-2.5 rounded-full border border-[#DCE5DF] bg-white px-4 py-2 shadow-2xs transition hover:border-[#16A34A]/40 md:self-auto"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#16A34A] text-white">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#16A34A] text-white">
             <TrendingUp className="h-3.5 w-3.5 stroke-[2.5]" />
           </span>
           <span className="text-sm font-extrabold tracking-tight text-[#0F172A]">
@@ -277,11 +277,11 @@ export function App() {
           </span>
         </button>
 
-        <nav className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#DCE5DF] bg-white px-2 py-1.5 text-xs font-medium shadow-2xs">
+        <nav className="flex w-full flex-wrap items-center justify-between gap-1 rounded-2xl border border-[#DCE5DF] bg-white p-1.5 text-xs font-medium shadow-2xs md:w-auto md:justify-start md:rounded-full md:px-2 md:py-1.5">
           <button
             type="button"
             onClick={() => setStep(1)}
-            className={`rounded-full px-3 py-1 transition ${
+            className={`flex-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-center transition md:flex-initial md:rounded-full md:px-3 md:py-1 ${
               step === 1 ? 'bg-[#ECFDF5] text-[#15803D] font-semibold' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -298,7 +298,7 @@ export function App() {
                 setStep(2)
               }
             }}
-            className={`rounded-full px-3 py-1 transition disabled:opacity-35 ${
+            className={`flex-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-center transition disabled:opacity-35 md:flex-initial md:rounded-full md:px-3 md:py-1 ${
               step === 2 ? 'bg-[#ECFDF5] text-[#15803D] font-semibold' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -310,7 +310,7 @@ export function App() {
               setStep('ai')
               void trackEvent('ai_chat_opened', variant)
             }}
-            className={`rounded-full px-3 py-1 transition ${
+            className={`flex-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-center transition md:flex-initial md:rounded-full md:px-3 md:py-1 ${
               step === 'ai' ? 'bg-[#ECFDF5] text-[#15803D] font-semibold' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -319,7 +319,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setStep('research')}
-            className={`rounded-full px-3 py-1 transition ${
+            className={`flex-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-center transition md:flex-initial md:rounded-full md:px-3 md:py-1 ${
               step === 'research' ? 'bg-[#ECFDF5] text-[#15803D] font-semibold' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -328,7 +328,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setStep('arch')}
-            className={`rounded-full px-3 py-1 transition ${
+            className={`flex-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-center transition md:flex-initial md:rounded-full md:px-3 md:py-1 ${
               step === 'arch' ? 'bg-[#ECFDF5] text-[#15803D] font-semibold' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -337,7 +337,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setFunnelOpen(true)}
-            className="rounded-full px-3 py-1 text-[#64748B] hover:text-[#0F172A]"
+            className="flex-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-center text-[#64748B] hover:text-[#0F172A] md:flex-initial md:rounded-full md:px-3 md:py-1"
           >
             Funnel
           </button>
@@ -345,7 +345,7 @@ export function App() {
       </header>
 
       {/* Main */}
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-5xl px-3.5 py-4 sm:px-6 sm:py-6">
         {error && (
           <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
             {error} — verify FastAPI is running on port 8000.

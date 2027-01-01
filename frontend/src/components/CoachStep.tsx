@@ -74,11 +74,11 @@ export function CoachStep({
     const tf = result.thin_file_plan
     return (
       <div className="space-y-5">
-        <section className="rounded-2xl border border-[#DCE5DF] bg-white p-6 space-y-5 shadow-xs">
+        <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-5 shadow-xs">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="text-xs font-semibold text-[#15803D]">Thin-File Roadmap · 0 → 750+</div>
-              <h2 className="mt-1 text-2xl font-extrabold text-[#0F172A]">{tf.projected_12mo_range}</h2>
+              <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#0F172A]">{tf.projected_12mo_range}</h2>
             </div>
             <div className="text-xs text-[#64748B] tabular-nums">
               FD Limit:{' '}
@@ -90,7 +90,7 @@ export function CoachStep({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {tf.milestones.map((m) => (
               <div key={m.month_label} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                   <span className="font-semibold text-[#15803D]">{m.month_label}</span>
                   <span className="text-[#64748B]">Target Util &le;{m.target_utilization_pct}%</span>
                 </div>
@@ -105,25 +105,25 @@ export function CoachStep({
           <button
             type="button"
             onClick={() => toggleTool('guardrails')}
-            className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#F8FAF9]"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left hover:bg-[#F8FAF9]"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <ShieldAlert className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="text-sm font-bold text-[#0F172A]">Thin-File Traps to Avoid</div>
                 <div className="text-xs text-[#64748B]">Common mistakes that delay your first 750 score</div>
               </div>
             </div>
             {openTools.guardrails ? (
-              <ChevronUp className="h-4 w-4 text-[#64748B]" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-[#64748B]" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[#64748B]" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B]" />
             )}
           </button>
           {openTools.guardrails && (
-            <div className="border-t border-[#E2EAE4] px-5 py-4 space-y-2 text-xs text-[#334155]">
+            <div className="border-t border-[#E2EAE4] px-4 py-3.5 sm:px-5 sm:py-4 space-y-2 text-xs text-[#334155]">
               {tf.avoid_list.map((item, i) => (
                 <p key={i}>· {item}</p>
               ))}
@@ -135,31 +135,31 @@ export function CoachStep({
           <button
             type="button"
             onClick={() => toggleTool('ai')}
-            className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#F8FAF9]"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left hover:bg-[#F8FAF9]"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <Bot className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="text-sm font-bold text-[#0F172A]">Ask ScoreCoach AI</div>
                 <div className="text-xs text-[#64748B]">Opens straight in AI Chat with your question</div>
               </div>
             </div>
             {openTools.ai ? (
-              <ChevronUp className="h-4 w-4 text-[#64748B]" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-[#64748B]" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[#64748B]" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B]" />
             )}
           </button>
           {openTools.ai && (
-            <div className="border-t border-[#E2EAE4] p-4">
+            <div className="border-t border-[#E2EAE4] p-3.5 sm:p-4">
               <CoachChatPanel onLaunchChat={onLaunchAiChat} />
             </div>
           )}
         </section>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBack}
@@ -214,7 +214,7 @@ export function CoachStep({
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {proj && (
           <div className="rounded-xl border border-[#DCE5DF] bg-white p-4 space-y-2.5 shadow-2xs">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
               <span className="text-[#64748B]">Projected Score (45d)</span>
               <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-semibold text-[#15803D]">
                 {proj.projected_tier}
@@ -262,7 +262,7 @@ export function CoachStep({
         )}
 
         <div className="rounded-xl border border-[#DCE5DF] bg-white p-4 space-y-2.5 shadow-2xs">
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
             <span className="text-[#64748B]">Overall Utilization</span>
             <span
               className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
@@ -286,11 +286,11 @@ export function CoachStep({
         </div>
 
         <div className="rounded-xl border border-[#DCE5DF] bg-white p-4 space-y-2.5 shadow-2xs">
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
             <span className="text-[#64748B]">Interest Saved &amp; Next Cutoff</span>
             {earliestDeadline && (
               <span className="inline-flex items-center gap-1 rounded-full border border-[#DCE5DF] bg-[#F8FAF9] px-2 py-0.5 text-[11px] font-medium text-[#334155] tabular-nums">
-                <Clock className="h-3 w-3 text-[#16A34A]" />
+                <Clock className="h-3 w-3 shrink-0 text-[#16A34A]" />
                 {earliestDeadline}
               </span>
             )}
@@ -305,9 +305,9 @@ export function CoachStep({
       </section>
 
       {/* 2. Interactive Paydown Allocator + One-Click Smart Targets */}
-      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 sm:p-6 space-y-5 shadow-xs">
+      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-5 shadow-xs">
         <div className="space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <span className="text-sm font-bold text-[#0F172A]">
                 Monthly Paydown Budget:{' '}
@@ -328,7 +328,7 @@ export function CoachStep({
                   <button
                     type="button"
                     onClick={() => onBudgetChange(neededForUnder30)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition tabular-nums ${
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition tabular-nums ${
                       request.extra_budget_inr === neededForUnder30
                         ? 'border-[#16A34A] bg-[#16A34A] text-white'
                         : 'border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D] hover:bg-[#DCFCE7]'
@@ -341,7 +341,7 @@ export function CoachStep({
                   <button
                     type="button"
                     onClick={() => onBudgetChange(neededForUnder10)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition tabular-nums ${
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition tabular-nums ${
                       request.extra_budget_inr === neededForUnder10
                         ? 'border-[#16A34A] bg-[#16A34A] text-white'
                         : 'border-[#DCE5DF] bg-[#F8FAF9] text-[#334155] hover:border-[#16A34A]/50'
@@ -354,7 +354,7 @@ export function CoachStep({
                   <button
                     type="button"
                     onClick={() => onBudgetChange(fullBalance)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition tabular-nums ${
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition tabular-nums ${
                       request.extra_budget_inr === fullBalance
                         ? 'border-[#16A34A] bg-[#16A34A] text-white'
                         : 'border-[#DCE5DF] bg-[#F8FAF9] text-[#334155] hover:border-[#16A34A]/50'
@@ -389,11 +389,11 @@ export function CoachStep({
 
             return (
               <div key={`${card.name}-${cardIdx}`} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-[#0F172A]">{card.name}</span>
-                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badge.pill}`}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-bold text-[#0F172A] break-words">{card.name}</span>
+                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${badge.pill}`}>
                         {badge.label}
                       </span>
                     </div>
@@ -401,7 +401,7 @@ export function CoachStep({
                       {formatINR(card.current_balance)} / {formatINR(card.credit_limit)} · Stmt {card.next_statement_date}
                     </div>
                   </div>
-                  <span className="rounded-full border border-[#DCE5DF] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#0F172A] tabular-nums">
+                  <span className="shrink-0 whitespace-nowrap rounded-full border border-[#DCE5DF] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#0F172A] tabular-nums">
                     {card.utilization_pct}% → {card.post_payment_utilization_pct}%
                   </span>
                 </div>
@@ -430,7 +430,7 @@ export function CoachStep({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-1 border-t border-[#E2EAE4]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#E2EAE4]">
                   <div>
                     <span className="text-[#64748B]">Pay </span>
                     <span className="font-bold text-[#15803D] tabular-nums">
@@ -441,7 +441,7 @@ export function CoachStep({
                   <button
                     type="button"
                     onClick={() => onDownloadIcs(card.name, recommendedPay, stmtIdx)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] hover:border-[#16A34A]/50 hover:text-[#15803D]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:border-[#16A34A]/50 hover:text-[#15803D]"
                   >
                     <CalendarPlus className="h-3.5 w-3.5 text-[#16A34A]" />
                     .ics
@@ -457,7 +457,7 @@ export function CoachStep({
 
       {/* Credit Mix & Loans Summary (shown when user adds loans) */}
       {result.loan_health && (
-        <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-4 shadow-2xs">
+        <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-4 shadow-2xs">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-bold text-[#0F172A]">Loans &amp; Credit Mix</h3>
@@ -516,9 +516,9 @@ export function CoachStep({
                     className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-sm font-bold text-[#0F172A]">{loan.name}</span>
+                          <span className="text-sm font-bold text-[#0F172A] break-words">{loan.name}</span>
                           <span
                             className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                               isSecured
@@ -591,13 +591,13 @@ export function CoachStep({
           <button
             type="button"
             onClick={() => toggleTool('allocation')}
-            className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#F8FAF9]"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left hover:bg-[#F8FAF9]"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <Layers className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0F172A]">
                   Score Drivers &amp; Pre-Reporting Schedule
                   <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-semibold text-[#15803D]">
@@ -610,13 +610,13 @@ export function CoachStep({
               </div>
             </div>
             {openTools.allocation ? (
-              <ChevronUp className="h-4 w-4 text-[#64748B]" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-[#64748B]" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[#64748B]" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B]" />
             )}
           </button>
           {openTools.allocation && (
-            <div className="border-t border-[#E2EAE4] p-5 grid grid-cols-1 gap-5 lg:grid-cols-5">
+            <div className="border-t border-[#E2EAE4] p-4 sm:p-5 grid grid-cols-1 gap-5 lg:grid-cols-5">
               {/* Left: Score Uplift Drivers */}
               <div className="lg:col-span-2 space-y-2.5">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
@@ -660,9 +660,9 @@ export function CoachStep({
                     return (
                       <div
                         key={`${c.name}-${originalIdx}`}
-                        className="flex flex-col gap-2 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2.5 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="space-y-1">
+                        <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-md bg-[#16A34A] px-2 py-0.5 font-semibold text-white tabular-nums">
                               By {c.safe_paydown_date}
@@ -675,7 +675,7 @@ export function CoachStep({
                         <button
                           type="button"
                           onClick={() => onDownloadIcs(c.name, recommendedPay, stmtIdx)}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-2.5 py-1.5 font-medium text-[#334155] hover:border-[#16A34A]/50 hover:text-[#15803D]"
+                          className="inline-flex shrink-0 self-start sm:self-auto items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-2.5 py-1.5 font-medium text-[#334155] hover:border-[#16A34A]/50 hover:text-[#15803D]"
                         >
                           <CalendarPlus className="h-3.5 w-3.5 text-[#16A34A]" />
                           Alert
@@ -694,13 +694,13 @@ export function CoachStep({
           <button
             type="button"
             onClick={() => toggleTool('guardrails')}
-            className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#F8FAF9]"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left hover:bg-[#F8FAF9]"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <ShieldAlert className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0F172A]">
                   Mistake Guardrails Simulator
                   {warnCount > 0 ? (
@@ -730,20 +730,20 @@ export function CoachStep({
               </div>
             </div>
             {openTools.guardrails ? (
-              <ChevronUp className="h-4 w-4 text-[#64748B]" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-[#64748B]" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[#64748B]" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B]" />
             )}
           </button>
           {openTools.guardrails && (
-            <div className="border-t border-[#E2EAE4] px-5 py-4 space-y-4">
+            <div className="border-t border-[#E2EAE4] px-4 py-3.5 sm:px-5 sm:py-4 space-y-4">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="flex items-center gap-2 rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3 text-xs font-medium text-[#334155]">
                   <input
                     type="checkbox"
                     checked={g.simulate_close_oldest_card}
                     onChange={(e) => onGuardrailChange({ ...g, simulate_close_oldest_card: e.target.checked })}
-                    className="h-4 w-4 accent-[#16A34A]"
+                    className="h-4 w-4 shrink-0 accent-[#16A34A]"
                   />
                   Close oldest card?
                 </label>
@@ -752,7 +752,7 @@ export function CoachStep({
                     type="checkbox"
                     checked={g.paying_minimum_due_only}
                     onChange={(e) => onGuardrailChange({ ...g, paying_minimum_due_only: e.target.checked })}
-                    className="h-4 w-4 accent-[#16A34A]"
+                    className="h-4 w-4 shrink-0 accent-[#16A34A]"
                   />
                   Pay only Min Due?
                 </label>
@@ -761,7 +761,7 @@ export function CoachStep({
                     type="checkbox"
                     checked={g.has_unused_bnpl}
                     onChange={(e) => onGuardrailChange({ ...g, has_unused_bnpl: e.target.checked })}
-                    className="h-4 w-4 accent-[#16A34A]"
+                    className="h-4 w-4 shrink-0 accent-[#16A34A]"
                   />
                   Unused BNPL line?
                 </label>
@@ -770,7 +770,7 @@ export function CoachStep({
                   <select
                     value={g.planned_new_inquiries}
                     onChange={(e) => onGuardrailChange({ ...g, planned_new_inquiries: Number(e.target.value) })}
-                    className="rounded-md border px-2 py-1 text-xs font-semibold"
+                    className="rounded-md border px-2 py-1 text-sm sm:text-xs font-semibold"
                   >
                     {[0, 1, 2, 3, 4].map((n) => (
                       <option key={n} value={n}>
@@ -830,7 +830,7 @@ export function CoachStep({
                   })
                 ) : (
                   <div className="flex items-center gap-2 rounded-xl border border-[#BBF7D0] bg-[#ECFDF5] px-3.5 py-3 text-xs font-medium text-[#15803D]">
-                    <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />
                     Zero guardrail traps triggered — your cards and application cadence are clean.
                   </div>
                 )}
@@ -844,13 +844,13 @@ export function CoachStep({
           <button
             type="button"
             onClick={() => toggleTool('ai')}
-            className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#F8FAF9]"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left hover:bg-[#F8FAF9]"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <Bot className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="text-sm font-bold text-[#0F172A]">Ask ScoreCoach AI</div>
                 <div className="text-xs text-[#64748B]">
                   Pick a prompt or ask anything — opens straight in AI Chat
@@ -858,20 +858,20 @@ export function CoachStep({
               </div>
             </div>
             {openTools.ai ? (
-              <ChevronUp className="h-4 w-4 text-[#64748B]" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-[#64748B]" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[#64748B]" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#64748B]" />
             )}
           </button>
           {openTools.ai && (
-            <div className="border-t border-[#E2EAE4] p-4">
+            <div className="border-t border-[#E2EAE4] p-3.5 sm:p-4">
               <CoachChatPanel onLaunchChat={onLaunchAiChat} />
             </div>
           )}
         </section>
       </div>
 
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex items-center justify-between gap-3 pt-1">
         <button
           type="button"
           onClick={onBack}

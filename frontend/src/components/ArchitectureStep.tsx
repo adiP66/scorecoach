@@ -8,13 +8,13 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-6 space-y-4 shadow-xs">
+      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-4 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-[#15803D]">
               System Walkthrough &amp; Design Doc
             </div>
-            <h1 className="mt-1 text-2xl font-extrabold text-[#0F172A]">How ScoreCoach Works Under the Hood</h1>
+            <h1 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#0F172A]">How ScoreCoach Works Under the Hood</h1>
             <p className="mt-1 text-xs text-[#64748B]">
               Built to turn passive credit tracking into actionable rupee splits, early reporting shields, credit-mix &amp; DPD repair, and grounded AI coaching.
             </p>
@@ -22,18 +22,18 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
           <button
             type="button"
             onClick={onBackToApp}
-            className="shrink-0 rounded-xl bg-[#16A34A] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#15803D]"
+            className="w-full sm:w-auto shrink-0 rounded-xl bg-[#16A34A] px-4 py-2.5 sm:py-2 text-xs font-bold text-white shadow-xs hover:bg-[#15803D]"
           >
             Open Live Tool →
           </button>
         </div>
 
         {/* Sub-tabs */}
-        <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[#DCE5DF] bg-[#F3F7F4] p-1">
+        <div className="flex w-full sm:inline-flex sm:w-auto flex-wrap gap-1.5 rounded-xl border border-[#DCE5DF] bg-[#F3F7F4] p-1">
           <button
             type="button"
             onClick={() => setTab('system')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`w-full sm:w-auto text-left sm:text-center rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               tab === 'system' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -42,7 +42,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
           <button
             type="button"
             onClick={() => setTab('engine')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`w-full sm:w-auto text-left sm:text-center rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               tab === 'engine' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -51,7 +51,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
           <button
             type="button"
             onClick={() => setTab('product')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`w-full sm:w-auto text-left sm:text-center rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               tab === 'product' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
@@ -62,8 +62,8 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
 
       {tab === 'system' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-2.5 shadow-2xs">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-2.5 shadow-2xs">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <Layers className="h-4 w-4" />
               </div>
@@ -73,40 +73,40 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-2.5 shadow-2xs">
+            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-2.5 shadow-2xs">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <Cpu className="h-4 w-4" />
               </div>
               <div className="text-sm font-bold text-[#0F172A]">2. FastAPI + CRIF Engine</div>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Stateless REST endpoints (/api/analyze, /api/crif/pull, /api/crif/parse-pdf, /api/reminder, /api/coach, /api/events) backed by Pydantic v2 and a 12-test pytest suite.
+                Stateless REST endpoints (/api/analyze, /api/crif/pull, /api/crif/parse-pdf, /api/reminder, /api/coach, /api/events) backed by Pydantic v2 and a 15-test pytest suite.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-2.5 shadow-2xs">
+            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-2.5 shadow-2xs">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <MessageSquare className="h-4 w-4" />
               </div>
               <div className="text-sm font-bold text-[#0F172A]">3. Multi-Turn AI Coach</div>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Dedicated AI Chat grounded on exact ₹ paydowns, reporting dates, loans, and DPD signals via OpenRouter (Nemotron 3.5) with deterministic template fallback.
+                Rate-limited AI Chat grounded on exact ₹ paydowns, reporting dates, loans, and DPD signals via OpenRouter (Nemotron 3.5) / Groq / OpenAI / Gemini with deterministic template fallback.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-2.5 shadow-2xs">
+            <div className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-2.5 shadow-2xs">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                 <Database className="h-4 w-4" />
               </div>
               <div className="text-sm font-bold text-[#0F172A]">4. Telemetry &amp; AWS</div>
               <p className="text-xs text-[#475569] leading-relaxed">
-                SQLite tracks adoption funnel events (/api/funnel). Multi-stage Dockerfile serves React + FastAPI on port 8000 for AWS App Runner or EC2 + Caddy.
+                SQLite tracks adoption funnel events (/api/funnel). Multi-stage Dockerfile serves React + FastAPI on port 8000 behind Caddy on EC2.
               </p>
             </div>
           </div>
 
-          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-3 shadow-2xs">
+          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
             <h3 className="text-sm font-bold text-[#0F172A]">Request Lifecycle (Single-Container Deployment)</h3>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-5 text-xs">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5 text-xs">
               {[
                 ['POST /api/crif/*', 'Consent-gated Sandbox pull or AES CRIF B2C PDF parsing'],
                 ['POST /api/analyze', 'Computes card splits, T-5 shields, loan mix & DPD drag'],
@@ -115,7 +115,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
                 ['POST /api/events', 'Logs anonymized funnel steps + 50/50 A/B variant'],
               ].map(([title, desc]) => (
                 <div key={title} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                  <div className="font-mono font-bold text-[#15803D]">{title}</div>
+                  <div className="font-mono font-bold text-[#15803D] break-words">{title}</div>
                   <div className="mt-1 text-[#475569]">{desc}</div>
                 </div>
               ))}
@@ -126,10 +126,10 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
 
       {tab === 'engine' && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-3 shadow-2xs">
+          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
             <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-              <TrendingUp className="h-4 w-4 text-[#16A34A]" />
-              Utilization Allocator &amp; Loan Credit-Mix Engine
+              <TrendingUp className="h-4 w-4 shrink-0 text-[#16A34A]" />
+              <span>3-Pass Card Utilization Allocator</span>
             </div>
             <ol className="space-y-2.5 text-xs text-[#334155]">
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
@@ -139,31 +139,28 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
                 <strong className="text-[#15803D]">Pass 2 — Cut Any Card &gt;30% Utilization:</strong> Targets worst single-card spikes first, because one maxed card hurts even when total utilization is &lt;30%.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#15803D]">Pass 3 — Clear Highest APR Cards (36–42%):</strong> Pushes cards toward &lt;10% prime utilization and calculates 1-click smart target chips.
-              </li>
-              <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#15803D]">Pass 4 — Loans, Credit Mix &amp; DPD Penalties:</strong> Evaluates secured vs. unsecured mix, flags high-APR personal/BNPL loans, and surfaces 30+/60+ DPD drag.
+                <strong className="text-[#15803D]">Pass 3 — Clear Highest APR Cards (36–42%):</strong> Pushes cards toward &lt;10% prime utilization and calculates 1-click smart target chips (routing leftover cash to Home Loan prepayment if configured).
               </li>
             </ol>
           </section>
 
-          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-3 shadow-2xs">
+          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
             <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-              <ShieldCheck className="h-4 w-4 text-[#16A34A]" />
-              Domain Guardrails &amp; CRIF PDF Ingestion
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#16A34A]" />
+              <span>Diagnostics, Guardrails &amp; CRIF Ingestion</span>
             </div>
             <ul className="space-y-2.5 text-xs text-[#334155]">
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">Early Reporting Shield:</strong> Sets calendar alerts 5 days ahead of statement generation to account for 2026 weekly/mid-cycle reporting.
+                <strong className="text-[#0F172A]">Loan Credit-Mix &amp; DPD Diagnostics:</strong> Evaluates secured vs. unsecured mix, flags high-APR personal/BNPL loans, and surfaces 30+/60+ DPD drag separately from card allocation.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">Mistake Guardrails:</strong> Simulates closing an oldest card (limit shrinkage + age), hard-inquiry clustering, minimum-due traps, and unused BNPL lines.
+                <strong className="text-[#0F172A]">Early Reporting Shield:</strong> Generates T-5 .ics calendar alerts ahead of statement generation to account for 2026 weekly/mid-cycle reporting.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">Thin-File (0 → 750) Mode:</strong> Gives non-cardholders a 12-month FD-backed card plan (&le;10% autopay utilization) instead of leaving them stuck.
+                <strong className="text-[#0F172A]">Context-Aware Mistake Guardrails:</strong> Simulates closing an oldest card (limit shrinkage + age), context-aware hard inquiries (safe window vs. cooldown), minimum-due traps, and unused BNPL lines.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">CRIF B2C PDF Parser:</strong> Decrypts AES-256 CRIF consumer PDFs in memory via <code className="font-mono">pypdf</code> + <code className="font-mono">pdfplumber</code> to hydrate cards, loans, DPD, and inquiries.
+                <strong className="text-[#0F172A]">Thin-File &amp; CRIF PDF Parser:</strong> Gives non-cardholders a 12-month FD-backed card plan (0 → 750) and decrypts AES-256 CRIF consumer PDFs in memory via <code className="font-mono">pypdf</code> + <code className="font-mono">pdfplumber</code>.
               </li>
             </ul>
           </section>
@@ -172,9 +169,9 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
 
       {tab === 'product' && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-3 shadow-2xs">
+          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
             <h3 className="text-sm font-bold text-[#0F172A]">
-              Problem Discovery (23 Reddit Threads · 419 Recent 2025–2026 Comments)
+              Problem Discovery (20 Recent Threads · 419 2025–2026 Comments; 519 Total / 23 Threads)
             </h3>
             <ul className="space-y-2 text-xs text-[#334155]">
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
@@ -189,14 +186,14 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-3 shadow-2xs">
+          <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
             <h3 className="text-sm font-bold text-[#0F172A]">10x Scale &amp; Experimentation Plan</h3>
             <ul className="space-y-2 text-xs text-[#334155]">
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">Built-In Adoption Telemetry:</strong> Tracks funnel steps plus live 50/50 A/B copy conversion (750+ Focus vs. Trap Shield) in /api/funnel.
+                <strong className="text-[#0F172A]">Built-In Adoption Telemetry:</strong> Tracks funnel steps plus live 50/50 A/B copy conversion (750+ Focus vs. Trap Shield) in /api/funnel via SQLite today.
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
-                <strong className="text-[#0F172A]">10x Traffic Bottlenecks Solved:</strong> Stateless FastAPI calculation scales horizontally; move SQLite → Postgres; cache bureau summaries in Redis; offload T-5 day WhatsApp reminders to Celery/SQS.
+                <strong className="text-[#0F172A]">Planned 10x Scale Path:</strong> FastAPI calculation is already stateless; next scale steps are migrating SQLite → Postgres, caching bureau summaries in Redis, and adding async T-5 notifications via Celery/SQS (currently T-5 .ics downloads).
               </li>
               <li className="rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] p-3">
                 <strong className="text-[#0F172A]">Production Bureau Integration:</strong> Pluggable adapter routes to live RBI CICRA B2B endpoints via <code className="font-mono">CRIF_API_URL</code> + <code className="font-mono">CRIF_API_KEY</code> while supporting direct CRIF PDF uploads today.

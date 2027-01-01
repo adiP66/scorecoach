@@ -42,10 +42,10 @@ export function CoachChatPanel({ onLaunchChat }: CoachChatPanelProps) {
   return (
     <section className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 space-y-4">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
           <Bot className="h-4 w-4" />
         </div>
-        <div>
+        <div className="min-w-0">
           <h3 className="text-sm font-bold text-[#0F172A]">Ask ScoreCoach AI</h3>
           <p className="text-xs text-[#64748B]">
             Pick a prompt or ask a question — opens straight in AI Chat
@@ -59,10 +59,10 @@ export function CoachChatPanel({ onLaunchChat }: CoachChatPanelProps) {
             key={qp.intent}
             type="button"
             onClick={() => handleLaunch(qp.prompt, qp.intent)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-3 py-1.5 text-xs font-medium text-[#334155] transition hover:border-[#16A34A]/50 hover:text-[#15803D]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5DF] bg-white px-3 py-1.5 text-left text-xs font-medium text-[#334155] transition hover:border-[#16A34A]/50 hover:text-[#15803D]"
           >
             {qp.label}
-            <ArrowUpRight className="h-3 w-3 text-[#64748B]" />
+            <ArrowUpRight className="h-3 w-3 shrink-0 text-[#64748B]" />
           </button>
         ))}
       </div>
@@ -79,7 +79,7 @@ export function CoachChatPanel({ onLaunchChat }: CoachChatPanelProps) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask anything about your cards, reporting dates, or bank negotiation..."
-          className="flex-1 rounded-xl border border-[#D5E0D8] bg-white px-3.5 py-2.5 text-xs text-[#0F172A] placeholder:text-[#94A3B8]"
+          className="flex-1 min-w-0 rounded-xl border border-[#D5E0D8] bg-white px-3.5 py-2.5 text-base sm:text-xs text-[#0F172A] placeholder:text-[#94A3B8]"
         />
         <button
           type="submit"

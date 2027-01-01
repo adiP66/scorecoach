@@ -39,14 +39,14 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
   return (
     <div className="space-y-6">
       {/* Header & Corpus Breakdown */}
-      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 sm:p-6 space-y-5 shadow-xs">
+      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-5 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
-              <MessageSquareQuote className="h-3.5 w-3.5 text-[#16A34A]" />
-              User Problem Discovery · 23 Reddit Threads · 419 Recent Comments (2025–2026)
+            <div className="inline-flex items-start sm:items-center gap-1.5 text-xs font-semibold text-[#15803D]">
+              <MessageSquareQuote className="mt-0.5 sm:mt-0 h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+              <span>User Problem Discovery · 20 Recent Threads · 419 Comments (519 Total / 23 Threads)</span>
             </div>
-            <h1 className="mt-1.5 text-2xl font-extrabold text-[#0F172A]">
+            <h1 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-[#0F172A]">
               What Borrowers Complain About &amp; How ScoreCoach Fixes It
             </h1>
             <p className="mt-1 text-xs text-[#64748B] max-w-3xl">
@@ -64,7 +64,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
                 key={c.id}
                 type="button"
                 onClick={() => handleSelectCluster(c.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'bg-[#16A34A] text-white shadow-2xs'
                     : 'border border-[#DCE5DF] bg-[#F8FAF9] text-[#334155] hover:border-[#16A34A]/50'
@@ -82,11 +82,11 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
         {visibleQuotes.map((item) => (
           <article
             key={item.id}
-            className="flex flex-col justify-between rounded-2xl border border-[#DCE5DF] bg-white p-5 space-y-4 shadow-2xs"
+            className="flex flex-col justify-between rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-4 shadow-2xs"
           >
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-start justify-between gap-2 text-xs text-[#64748B]">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="rounded-md border border-[#DCE5DF] bg-[#F8FAF9] px-2 py-0.5 font-semibold text-[#334155]">
                     {item.subreddit}
                   </span>
@@ -105,23 +105,23 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
 
               <div className="text-xs font-medium text-[#475569]">{item.threadTitle}</div>
 
-              <blockquote className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 text-xs leading-relaxed text-[#0F172A]">
+              <blockquote className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 text-xs leading-relaxed text-[#0F172A] break-words">
                 &ldquo;{item.quote}&rdquo;
               </blockquote>
             </div>
 
-            <div className="border-t border-[#E2EAE4] pt-3.5 flex items-start justify-between gap-3">
-              <div className="space-y-1">
+            <div className="border-t border-[#E2EAE4] pt-3.5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#16A34A]" />
-                  {item.appFixTitle}
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+                  <span>{item.appFixTitle}</span>
                 </div>
                 <p className="text-xs text-[#64748B] leading-snug">{item.appFixDesc}</p>
               </div>
               <button
                 type="button"
                 onClick={() => onTryFix(item.tryPresetId, item.jumpToStep)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#15803D] transition hover:bg-[#16A34A] hover:text-white"
+                className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-3 py-2 sm:py-1.5 text-xs font-semibold text-[#15803D] transition hover:bg-[#16A34A] hover:text-white"
               >
                 <Play className="h-3 w-3 fill-current" />
                 Try Fix
@@ -138,7 +138,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
           <span className="text-[#0F172A] font-semibold">{filtered.length}</span> curated comments
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-1.5">
           <button
             type="button"
             disabled={safePage <= 1}

@@ -152,11 +152,11 @@ export function EntryStep({
                 onClick={() => onSelectPreset(p)}
                 className="group flex items-start justify-between gap-3 rounded-xl border border-[#DCE5DF] bg-white p-4 text-left shadow-2xs transition hover:border-[#16A34A]/50 hover:bg-[#F9FCFA]"
               >
-                <div className="flex items-start gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
                     {idx === 2 ? <Sprout className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-semibold text-[#0F172A]">{p.label}</div>
                     <div className="mt-1 text-xs text-[#64748B] leading-snug">{p.tagline}</div>
                   </div>
@@ -169,12 +169,12 @@ export function EntryStep({
       </section>
 
       {/* Clean White Input Panel */}
-      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-5 sm:p-6 space-y-6 shadow-xs">
+      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-6 shadow-xs">
         {crifReport && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#BBF7D0] bg-[#ECFDF5] px-3.5 py-2.5 text-xs">
-            <div className="flex items-center gap-2 text-[#14532D]">
-              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
-              <span>
+            <div className="flex min-w-0 items-start sm:items-center gap-2 text-[#14532D]">
+              <CheckCircle2 className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0 text-[#16A34A]" />
+              <span className="min-w-0 break-words">
                 Hydrated from <strong>{crifReport.bureau_name}</strong> ({crifReport.report_id}) ·{' '}
                 {crifReport.tradelines.length} tradelines · {crifReport.inquiries_last_90d} recent inquiries
               </span>
@@ -195,11 +195,11 @@ export function EntryStep({
             <h2 className="text-base font-bold text-[#0F172A]">Or customize your numbers</h2>
             <p className="text-xs text-[#64748B]">Everything computes locally in your session.</p>
           </div>
-          <div className="inline-flex rounded-full border border-[#DCE5DF] bg-[#F3F7F4] p-1">
+          <div className="flex w-full sm:inline-flex sm:w-auto rounded-full border border-[#DCE5DF] bg-[#F3F7F4] p-1">
             <button
               type="button"
               onClick={() => onChange({ ...request, mode: 'cardholder' })}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`flex-1 sm:flex-initial rounded-full px-3.5 py-1.5 text-center text-xs font-semibold transition ${
                 request.mode === 'cardholder' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
@@ -208,7 +208,7 @@ export function EntryStep({
             <button
               type="button"
               onClick={() => onChange({ ...request, mode: 'thin_file' })}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`flex-1 sm:flex-initial rounded-full px-3.5 py-1.5 text-center text-xs font-semibold transition ${
                 request.mode === 'thin_file' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
@@ -231,7 +231,7 @@ export function EntryStep({
                     thin_file: { ...request.thin_file, starter_fd_inr: val },
                   })
                 }
-                className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm font-semibold tabular-nums"
+                className="mt-1.5 w-full rounded-lg border px-3 py-2 text-base sm:text-sm font-semibold tabular-nums"
               />
             </label>
             <label className="block text-xs text-[#475569]">
@@ -244,13 +244,13 @@ export function EntryStep({
                     thin_file: { ...request.thin_file, target_months: Number(e.target.value) as 6 | 12 },
                   })
                 }
-                className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm font-semibold"
+                className="mt-1.5 w-full rounded-lg border px-3 py-2 text-base sm:text-sm font-semibold"
               >
                 <option value={6}>6 Months (First Score)</option>
                 <option value={12}>12 Months (750+ Goal)</option>
               </select>
             </label>
-            <label className="flex items-center gap-2.5 pt-5 text-xs text-[#334155]">
+            <label className="flex items-center gap-2.5 pt-1 sm:pt-5 text-xs text-[#334155]">
               <input
                 type="checkbox"
                 checked={request.thin_file.has_bnpl_only}
@@ -260,7 +260,7 @@ export function EntryStep({
                     thin_file: { ...request.thin_file, has_bnpl_only: e.target.checked },
                   })
                 }
-                className="h-4 w-4 accent-[#16A34A]"
+                className="h-4 w-4 shrink-0 accent-[#16A34A]"
               />
               Currently using BNPL / PayLater
             </label>
@@ -275,7 +275,7 @@ export function EntryStep({
                   max={900}
                   value={request.current_score ?? 715}
                   onChange={(val) => onChange({ ...request, current_score: val })}
-                  className="mt-1.5 w-full rounded-lg border px-3 py-2 text-sm font-bold tabular-nums"
+                  className="mt-1.5 w-full rounded-lg border px-3 py-2 text-base sm:text-sm font-bold tabular-nums"
                 />
               </label>
               <label className="block text-xs text-[#475569]">
@@ -294,51 +294,53 @@ export function EntryStep({
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                   Cards ({request.cards.length})
                 </span>
                 <button
                   type="button"
                   onClick={addCard}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7]"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Card
                 </button>
               </div>
 
               {request.cards.map((card, idx) => (
-                <div key={idx} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                <div key={idx} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-3">
+                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                     <input
                       type="text"
                       value={card.name}
                       onChange={(e) => updateCard(idx, { name: e.target.value })}
-                      className="w-48 rounded-lg border px-2.5 py-1 text-sm font-semibold"
+                      className="w-full sm:w-52 min-w-0 rounded-lg border px-2.5 py-1.5 text-base sm:text-sm font-semibold"
                     />
-                    <div className="flex items-center gap-3 text-xs text-[#475569]">
-                      <label className="flex items-center gap-1.5">
-                        <input
-                          type="checkbox"
-                          checked={card.is_oldest_card}
-                          onChange={(e) => updateCard(idx, { is_oldest_card: e.target.checked })}
-                          className="h-3.5 w-3.5 accent-[#16A34A]"
-                        />
-                        Oldest
-                      </label>
-                      <label className="flex items-center gap-1.5">
-                        <input
-                          type="checkbox"
-                          checked={card.is_lifetime_free}
-                          onChange={(e) => updateCard(idx, { is_lifetime_free: e.target.checked })}
-                          className="h-3.5 w-3.5 accent-[#16A34A]"
-                        />
-                        LTF
-                      </label>
+                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 text-xs text-[#475569]">
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-1.5">
+                          <input
+                            type="checkbox"
+                            checked={card.is_oldest_card}
+                            onChange={(e) => updateCard(idx, { is_oldest_card: e.target.checked })}
+                            className="h-3.5 w-3.5 accent-[#16A34A]"
+                          />
+                          Oldest
+                        </label>
+                        <label className="flex items-center gap-1.5">
+                          <input
+                            type="checkbox"
+                            checked={card.is_lifetime_free}
+                            onChange={(e) => updateCard(idx, { is_lifetime_free: e.target.checked })}
+                            className="h-3.5 w-3.5 accent-[#16A34A]"
+                          />
+                          LTF
+                        </label>
+                      </div>
                       <button
                         type="button"
                         onClick={() => removeCard(idx)}
-                        className="rounded-md p-1 text-[#94A3B8] hover:text-rose-600"
+                        className="rounded-md p-1.5 text-[#94A3B8] hover:text-rose-600"
                         title="Remove card"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -346,37 +348,37 @@ export function EntryStep({
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <label className="text-xs text-[#475569]">
+                    <label className="min-w-0 text-xs text-[#475569]">
                       Limit (₹)
                       <NumericInput
                         min={1000}
                         max={50000000}
                         value={card.credit_limit}
                         onChange={(val) => updateCard(idx, { credit_limit: val })}
-                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                       />
                     </label>
-                    <label className="text-xs text-[#475569]">
+                    <label className="min-w-0 text-xs text-[#475569]">
                       Current Spend (₹)
                       <NumericInput
                         min={0}
                         max={50000000}
                         value={card.current_balance}
                         onChange={(val) => updateCard(idx, { current_balance: val })}
-                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                       />
                     </label>
-                    <label className="text-xs text-[#475569]">
+                    <label className="min-w-0 text-xs text-[#475569]">
                       Statement Day
                       <NumericInput
                         min={1}
                         max={31}
                         value={card.statement_day}
                         onChange={(val) => updateCard(idx, { statement_day: val })}
-                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                       />
                     </label>
-                    <label className="text-xs text-[#475569]">
+                    <label className="min-w-0 text-xs text-[#475569]">
                       APR (%)
                       <NumericInput
                         min={0}
@@ -384,7 +386,7 @@ export function EntryStep({
                         allowDecimal
                         value={card.apr_pct}
                         onChange={(val) => updateCard(idx, { apr_pct: val })}
-                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                        className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                       />
                     </label>
                   </div>
@@ -394,19 +396,19 @@ export function EntryStep({
 
             {/* Customizable Loans (Credit Mix & Payment History) */}
             <div className="space-y-3 border-t border-[#E2EAE4] pt-5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
                     Loans ({loans.length})
                   </span>
-                  <span className="ml-2 text-xs text-[#94A3B8]">
+                  <span className="mt-0.5 block text-xs text-[#94A3B8] sm:mt-0 sm:ml-2 sm:inline">
                     Optional · affects credit mix, EMI load &amp; DPD payment history
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={addLoan}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7]"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Loan
                 </button>
@@ -419,15 +421,15 @@ export function EntryStep({
                 </p>
               ) : (
                 loans.map((loan, idx) => (
-                  <div key={idx} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div key={idx} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-3">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <input
                         type="text"
                         value={loan.name}
                         onChange={(e) => updateLoan(idx, { name: e.target.value })}
-                        className="w-52 rounded-lg border px-2.5 py-1 text-sm font-semibold"
+                        className="w-full sm:w-52 min-w-0 rounded-lg border px-2.5 py-1.5 text-base sm:text-sm font-semibold"
                       />
-                      <div className="flex items-center gap-2.5 text-xs">
+                      <div className="flex items-center justify-between sm:justify-end gap-2.5 text-xs">
                         <label className="inline-flex items-center gap-1.5 text-[#475569]">
                           <input
                             type="checkbox"
@@ -440,7 +442,7 @@ export function EntryStep({
                         <button
                           type="button"
                           onClick={() => removeLoan(idx)}
-                          className="rounded-md p-1 text-[#94A3B8] hover:text-rose-600"
+                          className="rounded-md p-1.5 text-[#94A3B8] hover:text-rose-600"
                           title="Remove loan"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -449,7 +451,7 @@ export function EntryStep({
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                      <label className="text-xs text-[#475569]">
+                      <label className="min-w-0 text-xs text-[#475569]">
                         Loan Type
                         <select
                           value={loan.loan_type}
@@ -460,7 +462,7 @@ export function EntryStep({
                               is_secured: SECURED_TYPES.has(nextType),
                             })
                           }}
-                          className="mt-1 w-full rounded-lg border px-2 py-1.5 text-xs font-medium"
+                          className="mt-1 w-full rounded-lg border px-2 py-1.5 text-sm sm:text-xs font-medium"
                         >
                           {LOAN_TYPE_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -469,29 +471,29 @@ export function EntryStep({
                           ))}
                         </select>
                       </label>
-                      <label className="text-xs text-[#475569]">
+                      <label className="min-w-0 text-xs text-[#475569]">
                         Payment History
                         <select
                           value={loan.dpd_status}
                           onChange={(e) => updateLoan(idx, { dpd_status: e.target.value as LoanDpdStatus })}
-                          className="mt-1 w-full rounded-lg border px-2 py-1.5 text-xs font-medium"
+                          className="mt-1 w-full rounded-lg border px-2 py-1.5 text-sm sm:text-xs font-medium"
                         >
                           <option value="on_time">On Time (000)</option>
                           <option value="dpd_30">30+ Days Late</option>
                           <option value="dpd_60_plus">60+ Days Late</option>
                         </select>
                       </label>
-                      <label className="text-xs text-[#475569]">
+                      <label className="min-w-0 text-xs text-[#475569]">
                         Balance (₹)
                         <NumericInput
                           min={0}
                           max={500000000}
                           value={loan.outstanding_principal}
                           onChange={(val) => updateLoan(idx, { outstanding_principal: val })}
-                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                         />
                       </label>
-                      <label className="text-xs text-[#475569]">
+                      <label className="min-w-0 text-xs text-[#475569]">
                         Rate (%)
                         <NumericInput
                           min={0}
@@ -499,27 +501,27 @@ export function EntryStep({
                           allowDecimal
                           value={loan.interest_rate_pct}
                           onChange={(val) => updateLoan(idx, { interest_rate_pct: val })}
-                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                         />
                       </label>
-                      <label className="text-xs text-[#475569]">
+                      <label className="min-w-0 text-xs text-[#475569]">
                         EMI (₹/mo)
                         <NumericInput
                           min={0}
                           max={10000000}
                           value={loan.monthly_emi_inr}
                           onChange={(val) => updateLoan(idx, { monthly_emi_inr: val })}
-                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                         />
                       </label>
-                      <label className="text-xs text-[#475569]">
+                      <label className="min-w-0 text-xs text-[#475569]">
                         Tenure (Mo)
                         <NumericInput
                           min={0}
                           max={420}
                           value={loan.remaining_tenure_months}
                           onChange={(val) => updateLoan(idx, { remaining_tenure_months: val })}
-                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm tabular-nums"
+                          className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-base sm:text-sm tabular-nums"
                         />
                       </label>
                     </div>
