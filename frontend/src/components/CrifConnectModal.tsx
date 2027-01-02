@@ -70,7 +70,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-2.5 sm:p-4 backdrop-blur-xs">
-      <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-5 shadow-2xl">
+      <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#CAD6CE] bg-white p-4 sm:p-6 space-y-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start sm:items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
@@ -94,7 +94,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
         </div>
 
         {/* Mode Switcher */}
-        <div className="flex w-full flex-col gap-1 sm:inline-flex sm:w-auto sm:flex-row rounded-2xl sm:rounded-full border border-[#DCE5DF] bg-[#F3F7F4] p-1">
+        <div className="flex w-full flex-col gap-1 sm:inline-flex sm:w-auto sm:flex-row rounded-2xl sm:rounded-full border border-[#CAD6CE] bg-[#F3F7F4] p-1">
           <button
             type="button"
             onClick={() => {
@@ -102,7 +102,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
               setError(null)
             }}
             className={`rounded-xl sm:rounded-full px-3.5 py-2 sm:py-1.5 text-center text-xs font-semibold transition ${
-              tab === 'sandbox' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
+              tab === 'sandbox' ? 'bg-[#16A34A] text-white shadow-xs' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             CRIF Soft-Pull (Sandbox / B2B)
@@ -114,7 +114,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
               setError(null)
             }}
             className={`rounded-xl sm:rounded-full px-3.5 py-2 sm:py-1.5 text-center text-xs font-semibold transition ${
-              tab === 'pdf' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
+              tab === 'pdf' ? 'bg-[#16A34A] text-white shadow-xs' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             Upload CRIF Report PDF
@@ -123,7 +123,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
 
         {tab === 'sandbox' ? (
           <form onSubmit={handlePull} className="space-y-4">
-            <div className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] px-3.5 py-2.5 text-xs text-[#475569] leading-relaxed break-words">
+            <div className="rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] px-3.5 py-2.5 text-xs text-[#475569] leading-relaxed break-words">
               <span className="font-semibold text-[#15803D]">RBI CICRA 2005 Note:</span> Live server-to-server CRIF
               pulls require Regulated Entity (Bank/NBFC) or approved LSP API credentials (
               <code className="font-mono text-[#0F172A]">CRIF_API_URL</code> / <code className="font-mono text-[#0F172A]">CRIF_API_KEY</code>
@@ -143,7 +143,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
                   className={`rounded-lg border px-2.5 py-1 text-xs transition ${
                     pan.toUpperCase() === demo.pan
                       ? 'border-[#BBF7D0] bg-[#ECFDF5] font-semibold text-[#15803D]'
-                      : 'border-[#DCE5DF] bg-white text-[#475569] hover:border-[#16A34A]/40'
+                      : 'border-[#CFDAD3] bg-white text-[#475569] hover:border-[#16A34A]/40'
                   }`}
                 >
                   {demo.label}
@@ -188,7 +188,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
               </label>
             </div>
 
-            <label className="flex items-start gap-2.5 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3 text-xs text-[#334155]">
+            <label className="flex items-start gap-2.5 rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] p-3 text-xs text-[#334155]">
               <input
                 type="checkbox"
                 checked={consent}
@@ -204,7 +204,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#15803D] disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#15803D] disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
               {loading ? 'Querying CRIF Connector...' : 'Pull CRIF Bureau Snapshot'}
@@ -212,14 +212,14 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
           </form>
         ) : (
           <form onSubmit={handlePdfUpload} className="space-y-4">
-            <div className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] px-3.5 py-2.5 text-xs text-[#475569] leading-relaxed">
+            <div className="rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] px-3.5 py-2.5 text-xs text-[#475569] leading-relaxed">
               Upload your own free annual <strong>CRIF High Mark PDF</strong>. Parsed strictly in memory inside FastAPI
               to extract your <code className="font-mono text-[#0F172A]">PERFORM CONSUMER</code> score, Credit Cards, and
               Housing Loan balance — nothing is stored on disk.
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="flex min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAF9] p-4 text-center hover:border-[#16A34A]">
+              <label className="flex min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#B6C5BC] bg-[#F8FAF9] p-4 text-center hover:border-[#16A34A]">
                 <FileUp className="h-5 w-5 shrink-0 text-[#16A34A]" />
                 <span className="max-w-full truncate text-xs font-medium text-[#0F172A]">
                   {pdfFile ? pdfFile.name : 'Select CRIF Report (.pdf)'}
@@ -232,7 +232,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
                 />
               </label>
 
-              <label className="block rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 text-xs text-[#475569]">
+              <label className="block rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] p-4 text-xs text-[#475569]">
                 PDF Password (if locked)
                 <input
                   type="password"
@@ -247,7 +247,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
             <button
               type="submit"
               disabled={loading || !pdfFile}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#15803D] disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#15803D] disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
               {loading ? 'Parsing CRIF PDF...' : 'Parse CRIF PDF Report'}
@@ -263,7 +263,7 @@ export function CrifConnectModal({ open, onClose, onApplyReport }: CrifConnectMo
         )}
 
         {report && (
-          <div className="rounded-xl border border-[#BBF7D0] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-4">
+          <div className="rounded-xl border border-[#BBF7D0] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A]" />

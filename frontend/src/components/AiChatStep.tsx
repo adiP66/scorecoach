@@ -273,7 +273,7 @@ export function AiChatStep({
                   type="button"
                   disabled={loading}
                   onClick={() => onSend(sp.prompt, sp.intent)}
-                  className="rounded-2xl border border-[#DCE5DF] bg-white px-4 py-3 sm:py-3.5 text-left transition hover:border-[#16A34A]/50 hover:bg-[#F8FAF9]"
+                  className="rounded-2xl border border-[#CAD6CE] bg-white px-4 py-3 sm:py-3.5 text-left shadow-[0_3px_12px_-3px_rgba(15,23,42,0.09),0_1px_3px_rgba(15,23,42,0.05)] transition hover:border-[#16A34A]/50 hover:bg-[#F8FAF9]"
                 >
                   <div className="text-sm font-medium text-[#0F172A]">{sp.label}</div>
                   <div className="mt-0.5 text-xs text-[#64748B]">{sp.hint}</div>
@@ -286,7 +286,7 @@ export function AiChatStep({
             {messages.map((m) =>
               m.role === 'user' ? (
                 <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[90%] sm:max-w-[82%] break-words rounded-3xl bg-[#EEF3EF] px-4 py-2.5 sm:px-5 sm:py-3 text-[15px] leading-6 text-[#0F172A] whitespace-pre-wrap">
+                  <div className="max-w-[90%] sm:max-w-[82%] break-words rounded-3xl border border-[#CFDAD3] bg-[#EEF3EF] px-4 py-2.5 sm:px-5 sm:py-3 text-[15px] leading-6 text-[#0F172A] shadow-[0_1px_3px_rgba(15,23,42,0.05)] whitespace-pre-wrap">
                     {m.content}
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export function AiChatStep({
       {/* Floating Pill Composer */}
       <div className="pt-2 pb-1">
         {error && <p className="mb-2 px-2 text-xs text-rose-600">{error}</p>}
-        <div className="flex items-end gap-2 rounded-3xl border border-[#DCE5DF] bg-white px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm transition focus-within:border-[#16A34A]/60 focus-within:ring-2 focus-within:ring-[#16A34A]/10">
+        <div className="flex items-end gap-2 rounded-3xl border border-[#CAD6CE] bg-white px-3 py-2 sm:px-4 sm:py-2.5 shadow-[0_6px_22px_-4px_rgba(15,23,42,0.12),0_2px_6px_-1px_rgba(15,23,42,0.06)] transition focus-within:border-[#16A34A]/60 focus-within:ring-2 focus-within:ring-[#16A34A]/10">
           <textarea
             ref={textareaRef}
             rows={1}

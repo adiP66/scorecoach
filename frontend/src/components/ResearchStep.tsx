@@ -39,7 +39,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
   return (
     <div className="space-y-6">
       {/* Header & Corpus Breakdown */}
-      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-5 shadow-xs">
+      <section className="rounded-2xl border border-[#CAD6CE] bg-white p-4 sm:p-6 space-y-5 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.11),0_2px_6px_-1px_rgba(15,23,42,0.06)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="inline-flex items-start sm:items-center gap-1.5 text-xs font-semibold text-[#15803D]">
@@ -66,8 +66,8 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
                 onClick={() => handleSelectCluster(c.id)}
                 className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'bg-[#16A34A] text-white shadow-2xs'
-                    : 'border border-[#DCE5DF] bg-[#F8FAF9] text-[#334155] hover:border-[#16A34A]/50'
+                    ? 'bg-[#16A34A] text-white shadow-xs'
+                    : 'border border-[#CFDAD3] bg-[#F8FAF9] text-[#334155] hover:border-[#16A34A]/50'
                 }`}
               >
                 {c.label} · {c.sharePct}
@@ -82,12 +82,12 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
         {visibleQuotes.map((item) => (
           <article
             key={item.id}
-            className="flex flex-col justify-between rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-5 space-y-4 shadow-2xs"
+            className="flex flex-col justify-between rounded-2xl border border-[#CAD6CE] bg-white p-4 sm:p-5 space-y-4 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.10),0_1px_4px_rgba(15,23,42,0.06)]"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2 text-xs text-[#64748B]">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <span className="rounded-md border border-[#DCE5DF] bg-[#F8FAF9] px-2 py-0.5 font-semibold text-[#334155]">
+                  <span className="rounded-md border border-[#CFDAD3] bg-[#F8FAF9] px-2 py-0.5 font-semibold text-[#334155]">
                     {item.subreddit}
                   </span>
                   <span className="tabular-nums">{item.date}</span>
@@ -105,7 +105,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
 
               <div className="text-xs font-medium text-[#475569]">{item.threadTitle}</div>
 
-              <blockquote className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 text-xs leading-relaxed text-[#0F172A] break-words">
+              <blockquote className="rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] p-3.5 text-xs leading-relaxed text-[#0F172A] shadow-[0_1px_3px_rgba(15,23,42,0.05)] break-words">
                 &ldquo;{item.quote}&rdquo;
               </blockquote>
             </div>
@@ -132,7 +132,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
       </div>
 
       {/* Pagination Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-[#DCE5DF] bg-white px-4 py-3 text-xs shadow-2xs">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-[#CAD6CE] bg-white px-4 py-3 text-xs shadow-[0_3px_12px_-3px_rgba(15,23,42,0.09),0_1px_3px_rgba(15,23,42,0.05)]">
         <div className="text-[#64748B] tabular-nums">
           Showing <span className="text-[#0F172A] font-semibold">{startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, filtered.length)}</span> of{' '}
           <span className="text-[#0F172A] font-semibold">{filtered.length}</span> curated comments
@@ -143,7 +143,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] px-2.5 py-1.5 font-medium text-[#334155] hover:border-[#16A34A]/50 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#CFDAD3] bg-[#F8FAF9] px-2.5 py-1.5 font-medium text-[#334155] hover:border-[#16A34A]/50 disabled:opacity-35"
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Prev
           </button>
@@ -156,7 +156,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
               className={`h-7 w-7 rounded-lg font-semibold tabular-nums transition ${
                 n === safePage
                   ? 'bg-[#16A34A] text-white'
-                  : 'border border-[#DCE5DF] bg-[#F8FAF9] text-[#475569] hover:text-[#0F172A]'
+                  : 'border border-[#CFDAD3] bg-[#F8FAF9] text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               {n}
@@ -167,7 +167,7 @@ export function ResearchStep({ onTryFix }: ResearchStepProps) {
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5DF] bg-[#F8FAF9] px-2.5 py-1.5 font-medium text-[#334155] hover:border-[#16A34A]/50 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#CFDAD3] bg-[#F8FAF9] px-2.5 py-1.5 font-medium text-[#334155] hover:border-[#16A34A]/50 disabled:opacity-35"
           >
             Next <ChevronRight className="h-3.5 w-3.5" />
           </button>

@@ -108,7 +108,7 @@ export function EntryStep({
       {/* Minimal White & Green Hero */}
       <section className="pt-2 space-y-5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#DCE5DF] bg-white px-3 py-1 text-xs font-medium text-[#475569] shadow-2xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#CAD6CE] bg-white px-3 py-1 text-xs font-medium text-[#475569] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)]">
             <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A]" />
             Manual Sim or CRIF Consent Sync · Zero Loan Spam
           </div>
@@ -116,7 +116,7 @@ export function EntryStep({
             <button
               type="button"
               onClick={onOpenCrif}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#15803D] transition hover:bg-[#DCFCE7]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#15803D] shadow-[0_2px_8px_-2px_rgba(22,163,74,0.16)] transition hover:bg-[#DCFCE7]"
             >
               <Building2 className="h-3.5 w-3.5" />
               {crifReport ? `Synced: ${crifReport.bureau_name} (${crifReport.score ?? 'N/T/C'})` : 'Connect CRIF Bureau'}
@@ -152,7 +152,7 @@ export function EntryStep({
                 key={p.id}
                 type="button"
                 onClick={() => onSelectPreset(p)}
-                className="group flex items-start justify-between gap-3 rounded-xl border border-[#DCE5DF] bg-white p-4 text-left shadow-2xs transition hover:border-[#16A34A]/50 hover:bg-[#F9FCFA]"
+                className="group flex items-start justify-between gap-3 rounded-xl border border-[#CAD6CE] bg-white p-4 text-left shadow-[0_4px_16px_-4px_rgba(15,23,42,0.10),0_1px_4px_rgba(15,23,42,0.06)] transition hover:border-[#16A34A]/55 hover:bg-[#F9FCFA]"
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] text-[#16A34A]">
@@ -171,7 +171,7 @@ export function EntryStep({
       </section>
 
       {/* Clean White Input Panel */}
-      <section className="rounded-2xl border border-[#DCE5DF] bg-white p-4 sm:p-6 space-y-6 shadow-xs">
+      <section className="rounded-2xl border border-[#CAD6CE] bg-white p-4 sm:p-6 space-y-6 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.11),0_2px_6px_-1px_rgba(15,23,42,0.06)]">
         {crifReport && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#BBF7D0] bg-[#ECFDF5] px-3.5 py-2.5 text-xs">
             <div className="flex min-w-0 items-start sm:items-center gap-2 text-[#14532D]">
@@ -197,12 +197,12 @@ export function EntryStep({
             <h2 className="text-base font-bold text-[#0F172A]">Or customize your numbers</h2>
             <p className="text-xs text-[#64748B]">Everything computes locally in your session.</p>
           </div>
-          <div className="flex w-full sm:inline-flex sm:w-auto rounded-full border border-[#DCE5DF] bg-[#F3F7F4] p-1">
+          <div className="flex w-full sm:inline-flex sm:w-auto rounded-full border border-[#CAD6CE] bg-[#F3F7F4] p-1">
             <button
               type="button"
               onClick={() => onChange({ ...request, mode: 'cardholder' })}
               className={`flex-1 sm:flex-initial rounded-full px-3.5 py-1.5 text-center text-xs font-semibold transition ${
-                request.mode === 'cardholder' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
+                request.mode === 'cardholder' ? 'bg-[#16A34A] text-white shadow-xs' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               Cardholders
@@ -211,7 +211,7 @@ export function EntryStep({
               type="button"
               onClick={() => onChange({ ...request, mode: 'thin_file' })}
               className={`flex-1 sm:flex-initial rounded-full px-3.5 py-1.5 text-center text-xs font-semibold transition ${
-                request.mode === 'thin_file' ? 'bg-[#16A34A] text-white shadow-2xs' : 'text-[#475569] hover:text-[#0F172A]'
+                request.mode === 'thin_file' ? 'bg-[#16A34A] text-white shadow-xs' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               No Card (0 → 750)
@@ -220,7 +220,7 @@ export function EntryStep({
         </div>
 
         {request.mode === 'thin_file' ? (
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)] sm:grid-cols-3">
             <label className="block text-xs text-[#475569]">
               Starter FD Amount (₹)
               <NumericInput
@@ -311,7 +311,7 @@ export function EntryStep({
               </div>
 
               {request.cards.map((card, idx) => (
-                <div key={idx} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-3">
+                <div key={idx} className="rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
                   <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                     <input
                       type="text"
@@ -399,7 +399,7 @@ export function EntryStep({
             </div>
 
             {/* Customizable Loans (Credit Mix & Payment History) */}
-            <div className="space-y-3 border-t border-[#E2EAE4] pt-5">
+            <div className="space-y-3 border-t border-[#D6E0D9] pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
@@ -420,13 +420,13 @@ export function EntryStep({
               </div>
 
               {loans.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#DCE5DF] bg-[#F8FAF9] px-4 py-3 text-xs text-[#64748B]">
+                <p className="rounded-xl border border-dashed border-[#CFDAD3] bg-[#F8FAF9] px-4 py-3 text-xs text-[#64748B]">
                   No active loans added. Add any Home, Personal, Auto, Education, Gold, or BNPL loan to evaluate
                   credit mix and DPD payment-history impact.
                 </p>
               ) : (
                 loans.map((loan, idx) => (
-                  <div key={idx} className="rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-3">
+                  <div key={idx} className="rounded-xl border border-[#CFDAD3] bg-[#F8FAF9] p-3.5 sm:p-4 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <input
                         type="text"
@@ -543,7 +543,7 @@ export function EntryStep({
             type="button"
             disabled={loading}
             onClick={onSubmit}
-            className="w-full sm:w-auto rounded-xl bg-[#16A34A] px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#15803D] disabled:opacity-50"
+            className="w-full sm:w-auto rounded-xl bg-[#16A34A] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#15803D] disabled:opacity-50"
           >
             {loading ? 'Calculating...' : 'Analyze Portfolio →'}
           </button>

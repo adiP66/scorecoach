@@ -287,7 +287,7 @@ export function App() {
         <button
           type="button"
           onClick={() => setStep(1)}
-          className="inline-flex self-start items-center gap-2.5 rounded-full border border-[#DCE5DF] bg-white px-4 py-2 shadow-2xs transition hover:border-[#16A34A]/40 md:self-auto"
+          className="inline-flex self-start items-center gap-2.5 rounded-full border border-[#CAD6CE] bg-white px-4 py-2 shadow-[0_3px_12px_-3px_rgba(15,23,42,0.10),0_1px_3px_rgba(15,23,42,0.06)] transition hover:border-[#16A34A]/45 md:self-auto"
         >
           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#16A34A] text-white">
             <TrendingUp className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -297,7 +297,7 @@ export function App() {
           </span>
         </button>
 
-        <nav className="flex w-full flex-wrap items-center justify-between gap-1 rounded-2xl border border-[#DCE5DF] bg-white p-1.5 text-xs font-medium shadow-2xs md:w-auto md:justify-start md:rounded-full md:px-2 md:py-1.5">
+        <nav className="flex w-full flex-wrap items-center justify-between gap-1 rounded-2xl border border-[#CAD6CE] bg-white p-1.5 text-xs font-medium shadow-[0_3px_12px_-3px_rgba(15,23,42,0.10),0_1px_3px_rgba(15,23,42,0.06)] md:w-auto md:justify-start md:rounded-full md:px-2 md:py-1.5">
           <button
             type="button"
             onClick={() => setStep(1)}
