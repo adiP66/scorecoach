@@ -99,14 +99,11 @@ export interface GuardrailAlert {
 
 export interface ScoreProjection {
   current_score: number
-  projected_min_score: number
-  projected_max_score: number
-  net_delta_min: number
-  net_delta_max: number
   current_tier: string
-  projected_tier: string
   next_tier_target: number
   points_to_next_tier: number
+  signal_label: string
+  signal_tone: 'positive' | 'mixed' | 'negative'
   drivers: string[]
   disclaimer: string
 }

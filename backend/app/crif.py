@@ -250,22 +250,25 @@ async def pull_crif_bureau(req: CrifPullRequest) -> CrifBureauReport:
             tradelines = [CrifTradeline(**t) for t in data.get("tradelines", [])]
             cards = [
                 CreditCardInput(
-                    name=f"{t.lender} ({t.account_number_masked})",
-                    credit_limit=max(t.sanctioned_or_limit_inr, 1000.0),
-                    current_balance=max(t.current_balance_inr, 0.0),
+                    name=(f"{t.lender} ({t.account_number_masked})"[:60] or f"Card {idx + 1}"),
+                    credit_limit=min(max(t.sanctioned_or_limit_inr, 1000.0), 50_000_000.0),
+                    current_balance=min(max(t.current_balance_inr, 0.0), 50_000_000.0),
                     statement_day=18,
                     apr_pct=40.0,
                     is_oldest_card=(idx == 0),
                     is_lifetime_free=True,
                 )
                 for idx, t in enumerate(t for t in tradelines if "card" in t.account_type.lower())
-            ]
+            ][:10]
             loans = [
                 LoanInput(
-                    name=f"{t.lender} ({t.account_number_masked})"[:60],
+                    name=(f"{t.lender} ({t.account_number_masked})"[:60] or "Loan"),
                     loan_type=_classify_loan_type(t.account_type)[0],  # type: ignore[arg-type]
                     is_secured=_classify_loan_type(t.account_type)[1],
-                    outstanding_principal=max(t.current_balance_inr if t.current_balance_inr > 0 else t.sanctioned_or_limit_inr, 0.0),
+                    outstanding_principal=min(
+                        max(t.current_balance_inr if t.current_balance_inr > 0 else t.sanctioned_or_limit_inr, 0.0),
+                        500_000_000.0,
+                    ),
                     interest_rate_pct=8.85 if _classify_loan_type(t.account_type)[0] == "home" else 12.5,
                     monthly_emi_inr=0.0,
                     remaining_tenure_months=180 if _classify_loan_type(t.account_type)[0] == "home" else 36,
@@ -278,17 +281,18 @@ async def pull_crif_bureau(req: CrifPullRequest) -> CrifBureauReport:
                 for t in tradelines
                 if t.status.lower() != "closed"
                 and any(k in t.account_type.lower() for k in ("loan", "overdraft", "bnpl"))
-            ]
+            ][:10]
             loan_tl = next((t for t in tradelines if "housing" in t.account_type.lower() or "home" in t.account_type.lower()), None)
+            has_accounts = bool(cards or loans)
             hydrated = AnalyzeRequest(
-                mode="cardholder" if (cards or loans) else "thin_file",
-                current_score=score_val or 715,
+                mode="cardholder" if has_accounts else "thin_file",
+                current_score=score_val if (has_accounts and score_val) else (715 if has_accounts else None),
                 cards=cards,
                 loans=loans,
                 extra_budget_inr=25_000,
                 home_loan=(
                     HomeLoanInput(
-                        outstanding_principal=max(loan_tl.current_balance_inr, 100_000.0),
+                        outstanding_principal=min(max(loan_tl.current_balance_inr, 100_000.0), 500_000_000.0),
                         current_rate_pct=8.85,
                         remaining_tenure_years=20,
                         conversion_fee_inr=3540,
@@ -631,11 +635,15 @@ def parse_crif_pdf_bytes(pdf_bytes: bytes, password: Optional[str] = None) -> Cr
         )
 
         if not is_closed and "card" in acct_type.lower() and limit_val > 0:
+            if len(cards) >= 10:
+                if not any("first 10 active credit cards" in w for w in warnings):
+                    warnings.append("PDF contained >10 active credit cards; loaded the first 10 active credit cards.")
+                continue
             cards.append(
                 CreditCardInput(
-                    name=lender_name[:40],
-                    credit_limit=limit_val,
-                    current_balance=bal_val,
+                    name=(lender_name[:40] or f"Card {len(cards) + 1}"),
+                    credit_limit=min(max(limit_val, 1.0), 50_000_000.0),
+                    current_balance=min(max(bal_val, 0.0), 50_000_000.0),
                     statement_day=18,
                     apr_pct=40.0,
                     is_oldest_card=(len(cards) == 0),
@@ -644,29 +652,43 @@ def parse_crif_pdf_bytes(pdf_bytes: bytes, password: Optional[str] = None) -> Cr
             )
         elif not is_closed and ("loan" in acct_type.lower() or "overdraft" in acct_type.lower() or "bnpl" in acct_type.lower()):
             loan_type, is_sec = _classify_loan_type(acct_type)
-            loans.append(
-                LoanInput(
-                    name=lender_name[:40],
-                    loan_type=loan_type,  # type: ignore[arg-type]
-                    is_secured=is_sec,
-                    outstanding_principal=bal_val if bal_val > 0 else limit_val,
-                    interest_rate_pct=rate_val if rate_val is not None else (8.85 if loan_type == "home" else 12.5),
-                    monthly_emi_inr=emi_val,
-                    remaining_tenure_months=tenure_val if tenure_val is not None else (180 if loan_type == "home" else 36),
-                    dpd_status=dpd_code,  # type: ignore[arg-type]
+            if len(loans) < 10:
+                safe_rate = (
+                    min(max(rate_val, 0.0), 60.0)
+                    if rate_val is not None
+                    else (8.85 if loan_type == "home" else 12.5)
                 )
-            )
+                safe_tenure = (
+                    min(max(tenure_val, 0), 420)
+                    if tenure_val is not None
+                    else (180 if loan_type == "home" else 36)
+                )
+                loans.append(
+                    LoanInput(
+                        name=(lender_name[:40] or f"Loan {len(loans) + 1}"),
+                        loan_type=loan_type,  # type: ignore[arg-type]
+                        is_secured=is_sec,
+                        outstanding_principal=min(max(bal_val if bal_val > 0 else limit_val, 0.0), 500_000_000.0),
+                        interest_rate_pct=safe_rate,
+                        monthly_emi_inr=min(max(emi_val, 0.0), 10_000_000.0),
+                        remaining_tenure_months=safe_tenure,
+                        dpd_status=dpd_code,  # type: ignore[arg-type]
+                    )
+                )
+            elif not any("first 10 active loans" in w for w in warnings):
+                warnings.append("PDF contained >10 active loans; loaded the first 10 active loans.")
             if loan_type == "home" and home_loan is None:
-                principal = bal_val if bal_val >= 100_000 else max(limit_val, 100_000.0)
+                principal = min(max(bal_val if bal_val >= 100_000 else max(limit_val, 100_000.0), 1.0), 500_000_000.0)
                 if principal >= 100_000:
                     derived_years = (
                         max(1, min(35, round(tenure_val / 12)))
                         if tenure_val is not None and tenure_val > 0
                         else 20
                     )
+                    hl_rate = min(max(rate_val, 0.1), 25.0) if rate_val is not None and rate_val > 0 else 8.85
                     home_loan = HomeLoanInput(
                         outstanding_principal=principal,
-                        current_rate_pct=rate_val if rate_val is not None else 8.85,
+                        current_rate_pct=hl_rate,
                         remaining_tenure_years=derived_years,
                         conversion_fee_inr=3540,
                     )

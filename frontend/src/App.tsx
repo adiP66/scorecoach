@@ -164,8 +164,20 @@ export function App() {
   const handleSubmitEntry = async () => {
     userDirtyRef.current = true
     if (budgetTimerRef.current !== null) window.clearTimeout(budgetTimerRef.current)
-    void trackEvent(request.mode === 'thin_file' ? 'thin_file_selected' : 'profile_submitted', variant)
-    await runAnalysis(request, 2)
+    const sanitized: AnalyzeRequest = {
+      ...request,
+      cards: request.cards.map((c, idx) => ({
+        ...c,
+        name: c.name.trim() || `Card ${idx + 1}`,
+      })),
+      loans: (request.loans ?? []).map((ln, idx) => ({
+        ...ln,
+        name: ln.name.trim() || `Loan ${idx + 1}`,
+      })),
+    }
+    setRequest(sanitized)
+    void trackEvent(sanitized.mode === 'thin_file' ? 'thin_file_selected' : 'profile_submitted', variant)
+    await runAnalysis(sanitized, 2)
   }
 
   const handleBudgetChange = (nextBudget: number) => {
@@ -356,7 +368,7 @@ export function App() {
       <main className="mx-auto max-w-5xl px-3.5 py-4 sm:px-6 sm:py-6">
         {error && (
           <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700">
-            {error} — verify FastAPI is running on port 8000.
+            {error}
           </div>
         )}
 
@@ -411,8 +423,12 @@ export function App() {
         {step === 'research' && (
           <ResearchStep
             onTryFix={(presetId, jumpToStep) => {
+              userDirtyRef.current = true
+              if (budgetTimerRef.current !== null) window.clearTimeout(budgetTimerRef.current)
               const found = presets.find((p) => p.id === presetId)
-              const payload = found ? found.payload : request
+              const payload = found
+                ? { ...found.payload, loans: found.payload.loans ?? [] }
+                : request
               setRequest(payload)
               void trackEvent('preset_clicked', variant, { preset_id: presetId, from: 'research' })
               void runAnalysis(payload, jumpToStep === 1 ? 1 : 2)

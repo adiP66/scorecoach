@@ -39,7 +39,9 @@ def test_allocator_prioritizes_over_30_cards_before_home_loan():
     assert res.allocation.allocated_to_home_loan_inr == 5_000.0
     assert res.post_plan_overall_utilization_pct == 0.0
     assert res.score_projection is not None
-    assert res.score_projection.net_delta_max >= 15
+    assert res.score_projection.signal_tone == "positive"
+    assert res.score_projection.signal_label == "Strong Positive Signal"
+    assert res.score_projection.points_to_next_tier == 38
 
 
 def test_zero_budget_and_overlimit_card_edge_case():
@@ -97,7 +99,8 @@ def test_fastapi_endpoints_and_funnel_tracking(tmp_path, monkeypatch):
         analyze_resp = client.post("/api/analyze", json=presets[0]["payload"])
         assert analyze_resp.status_code == 200
         body = analyze_resp.json()
-        assert body["score_projection"]["projected_max_score"] > 712
+        assert body["score_projection"]["current_score"] == 712
+        assert body["score_projection"]["signal_tone"] in {"positive", "mixed", "negative"}
         assert body["allocation"]["allocated_to_cards_inr"] == 25000.0
 
         ics_resp = client.post(
@@ -296,7 +299,9 @@ def test_loans_credit_mix_and_dpd_penalty():
     assert res.loan_health.any_dpd_flagged is True
     assert any(a.code == "loan_dpd_30" for a in res.guardrail_alerts)
     assert res.score_projection is not None
-    assert res.score_projection.projected_min_score < 720
+    assert res.score_projection.signal_tone == "negative"
+    assert res.score_projection.signal_label == "Score Drag Flagged"
+    assert any("30+ DPD" in d for d in res.score_projection.drivers)
 
 
 def test_crif_b2c_report_schema_and_credit_limit_priority():
@@ -337,7 +342,7 @@ def test_crif_b2c_report_schema_and_credit_limit_priority():
 def test_regression_fixes_high_score_secured_flag_funnel_crif_and_upload_cap(tmp_path, monkeypatch):
     from app.schemas import LoanInput
 
-    # 1. High score (880) must never drop artificially to 860-865
+    # 1. High score (880) preserves factual 800+ tier without synthetic drop or fake +pts
     high_req = AnalyzeRequest(
         mode="cardholder",
         current_score=880,
@@ -346,8 +351,9 @@ def test_regression_fixes_high_score_secured_flag_funnel_crif_and_upload_cap(tmp
     )
     high_res = analyze_profile(high_req)
     assert high_res.score_projection is not None
-    assert high_res.score_projection.projected_min_score >= 880
-    assert high_res.score_projection.projected_max_score <= 900
+    assert high_res.score_projection.current_score == 880
+    assert high_res.score_projection.points_to_next_tier == 0
+    assert high_res.score_projection.signal_tone == "positive"
 
     # 2. Explicit is_secured=False on home loan is respected
     loan_req = AnalyzeRequest(
@@ -488,7 +494,7 @@ def test_pre_deploy_guards_and_midpoint_tier(tmp_path, monkeypatch):
     from fastapi import HTTPException
     from app.main import _COACH_HITS, _resolve_spa_file
 
-    # 1. Midpoint projected_tier: 727-758 (mid=742) stays in 700-749 bracket rather than overclaiming 750+
+    # 1. Mixed signals when utilization drops to 0% alongside 2 planned hard inquiries (no fake +pts)
     req = AnalyzeRequest(
         mode="cardholder",
         current_score=712,
@@ -502,9 +508,10 @@ def test_pre_deploy_guards_and_midpoint_tier(tmp_path, monkeypatch):
     )
     res = analyze_profile(req)
     assert res.score_projection is not None
-    assert res.score_projection.projected_min_score == 727
-    assert res.score_projection.projected_max_score == 758
-    assert res.score_projection.projected_tier.startswith("700–749")
+    assert res.score_projection.current_tier.startswith("700–749")
+    assert res.score_projection.signal_tone == "mixed"
+    assert res.score_projection.signal_label == "Mixed Signals"
+    assert any("inquiry" in d.lower() for d in res.score_projection.drivers)
 
     # 2. SPA static resolver returns 404 for unknown /api/* paths and serves index.html for UI paths
     (tmp_path / "index.html").write_text("<html>ok</html>", encoding="utf-8")
@@ -580,4 +587,28 @@ def test_google_calendar_url_generation():
     # Wrapper helper with explicit statement_day matches
     direct_url = build_google_calendar_url("HDFC Millennia", 42_000, 18, date(2026, 12, 21))
     assert direct_url == hdfc_url
+
+
+def test_crif_pdf_caps_over_10_accounts_and_clamps_outliers():
+    from app.crif import parse_crif_pdf_bytes
+
+    lines = ["CONSUMER CREDIT REPORT", "PERFORM CONSUMER 2.2   300-900   748   C"]
+    for i in range(1, 13):
+        lines.append(
+            f"{i} Account Type: Credit Card Credit Grantor: BANK {i} Account #: XXXX{1000+i} As on: 15/12/2026"
+        )
+        lines.append(
+            f"Credit Limit: 1,00,000 Current Balance: 20,000 Status: Active Overdue Amt: 0"
+        )
+    lines.append("13 Account Type: Personal Loan Credit Grantor: FIN CORP Account #: LN9999 As on: 15/12/2026")
+    lines.append(
+        "Sanctioned Amt: 5,00,000 Current Balance: 3,00,000 Interest Rate: 99.5% Tenure: 999 Status: Active"
+    )
+    pdf_bytes = _build_minimal_text_pdf(lines)
+    report = parse_crif_pdf_bytes(pdf_bytes)
+    assert len(report.hydrated_profile.cards) == 10
+    assert len(report.hydrated_profile.loans) == 1
+    assert report.hydrated_profile.loans[0].interest_rate_pct == 60.0
+    assert report.hydrated_profile.loans[0].remaining_tenure_months == 420
+    assert any("first 10 active credit cards" in w for w in report.parse_warnings)
 

@@ -88,6 +88,10 @@ def _enforce_coach_rate_limit(request: Request) -> None:
     )
     now = time.monotonic()
     cutoff = now - 60.0
+    if len(_COACH_HITS) > 2000:
+        stale_ips = [ip for ip, q in _COACH_HITS.items() if not q or q[-1] <= cutoff]
+        for ip in stale_ips:
+            del _COACH_HITS[ip]
     bucket = _COACH_HITS[client_ip]
     while bucket and bucket[0] <= cutoff:
         bucket.popleft()

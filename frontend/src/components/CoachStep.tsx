@@ -241,13 +241,16 @@ export function CoachStep({
   const warnCount = result.guardrail_alerts.filter((a) => a.severity !== 'info').length
   const infoCount = result.guardrail_alerts.length - warnCount
 
-  const scorePct = proj
-    ? Math.max(0, Math.min(100, ((proj.projected_max_score - 600) / (820 - 600)) * 100))
-    : 0
   const currentPct = proj
-    ? Math.max(0, Math.min(100, ((proj.current_score - 600) / (820 - 600)) * 100))
+    ? Math.max(0, Math.min(100, ((proj.current_score - 300) / (900 - 300)) * 100))
     : 0
-  const target750Pct = ((750 - 600) / (820 - 600)) * 100
+  const target750Pct = ((750 - 300) / (900 - 300)) * 100
+  const signalPillClass =
+    proj?.signal_tone === 'negative'
+      ? 'border-rose-200 bg-rose-50 text-rose-700'
+      : proj?.signal_tone === 'mixed'
+        ? 'border-amber-200 bg-amber-50 text-amber-800'
+        : 'border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D]'
 
   return (
     <div className="space-y-5">
@@ -256,30 +259,18 @@ export function CoachStep({
         {proj && (
           <div className="rounded-xl border border-[#DCE5DF] bg-white p-4 space-y-2.5 shadow-2xs">
             <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
-              <span className="text-[#64748B]">Projected Score (45d)</span>
-              <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-semibold text-[#15803D]">
-                {proj.projected_tier}
+              <span className="text-[#64748B]">Current Score &amp; Direction</span>
+              <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${signalPillClass}`}>
+                {proj.signal_label}
               </span>
             </div>
-            <div className="flex items-baseline gap-2 tabular-nums">
-              <span className="text-2xl font-extrabold text-[#0F172A]">
-                {proj.projected_min_score}–{proj.projected_max_score}
-              </span>
-              <span
-                className={`text-xs font-bold ${
-                  proj.net_delta_max >= 0 ? 'text-[#15803D]' : 'text-rose-600'
-                }`}
-              >
-                {proj.net_delta_max >= 0 ? `+${proj.net_delta_max}` : proj.net_delta_max} pts
-              </span>
+            <div className="flex flex-wrap items-baseline gap-2 tabular-nums">
+              <span className="text-2xl font-extrabold text-[#0F172A]">{proj.current_score}</span>
+              <span className="text-xs font-medium text-[#475569]">{proj.current_tier}</span>
             </div>
-            {/* Score bracket ruler (600 -> 750 -> 820) */}
+            {/* Score bracket ruler (300 -> 750 -> 900) */}
             <div className="space-y-1">
               <div className="relative h-2 w-full rounded-full bg-[#E2EAE4]">
-                <div
-                  className="absolute top-0 left-0 h-full rounded-full bg-[#BBF7D0]"
-                  style={{ width: `${scorePct}%` }}
-                />
                 <div
                   className="absolute top-0 left-0 h-full rounded-full bg-[#16A34A] transition-all"
                   style={{ width: `${currentPct}%` }}
@@ -291,11 +282,11 @@ export function CoachStep({
                 />
               </div>
               <div className="flex justify-between text-[11px] text-[#64748B] tabular-nums">
-                <span>Now {proj.current_score}</span>
+                <span>300–900 Scale</span>
                 <span>
                   {proj.points_to_next_tier > 0
                     ? `${proj.points_to_next_tier} pts to ${proj.next_tier_target}+`
-                    : 'Prime 750+ Zone'}
+                    : '800+ Prime Zone'}
                 </span>
               </div>
             </div>
@@ -307,12 +298,18 @@ export function CoachStep({
             <span className="text-[#64748B]">Overall Utilization</span>
             <span
               className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-                cardsOver30Post > 0
-                  ? 'border-amber-200 bg-amber-50 text-amber-800'
-                  : 'border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D]'
+                result.card_plans.length === 0
+                  ? 'border-[#DCE5DF] bg-[#F8FAF9] text-[#64748B]'
+                  : cardsOver30Post > 0
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D]'
               }`}
             >
-              {cardsOver30Post > 0 ? `${cardsOver30Post} card(s) >30%` : 'All <30% ✓'}
+              {result.card_plans.length === 0
+                ? 'No cards'
+                : cardsOver30Post > 0
+                  ? `${cardsOver30Post} card(s) >30%`
+                  : 'All <30% ✓'}
             </span>
           </div>
           <div className="flex items-baseline gap-2 tabular-nums">
@@ -358,8 +355,10 @@ export function CoachStep({
                 To Cards: {formatINR(result.allocation.allocated_to_cards_inr)}
                 {result.allocation.allocated_to_home_loan_inr > 0
                   ? ` · Home Loan: ${formatINR(result.allocation.allocated_to_home_loan_inr)}`
-                  : ''}{' '}
-                · Unallocated: {formatINR(result.allocation.unallocated_cash_inr)}
+                  : ''}
+                {result.allocation.unallocated_cash_inr > 0
+                  ? ` · Leftover: ${formatINR(result.allocation.unallocated_cash_inr)}`
+                  : ''}
               </div>
             </div>
 
@@ -692,32 +691,38 @@ export function CoachStep({
                   Chronological Reporting Windows (T-5 Shield)
                 </div>
                 <div className="space-y-2">
-                  {sortedSchedule.map(({ card: c, originalIdx }) => {
-                    const stmtIdx = request.cards[originalIdx]?.statement_day ?? 15
-                    const recommendedPay = Math.max(c.allocated_payment_inr, c.pay_to_under_30_inr)
-                    return (
-                      <div
-                        key={`${c.name}-${originalIdx}`}
-                        className="flex flex-col gap-2.5 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="space-y-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-md bg-[#16A34A] px-2 py-0.5 font-semibold text-white tabular-nums">
-                              By {c.safe_paydown_date}
-                            </span>
-                            <span className="font-bold text-[#0F172A]">{c.name}</span>
-                            <span className="text-[#64748B] tabular-nums">(Stmt: {c.next_statement_date})</span>
+                  {sortedSchedule.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-[#DCE5DF] bg-[#F8FAF9] px-3.5 py-3 text-xs text-[#64748B]">
+                      Add at least one credit card on Profile to see T-5 reporting shields.
+                    </p>
+                  ) : (
+                    sortedSchedule.map(({ card: c, originalIdx }) => {
+                      const stmtIdx = request.cards[originalIdx]?.statement_day ?? 15
+                      const recommendedPay = Math.max(c.allocated_payment_inr, c.pay_to_under_30_inr)
+                      return (
+                        <div
+                          key={`${c.name}-${originalIdx}`}
+                          className="flex flex-col gap-2.5 rounded-xl border border-[#DCE5DF] bg-[#F8FAF9] p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md bg-[#16A34A] px-2 py-0.5 font-semibold text-white tabular-nums">
+                                By {c.safe_paydown_date}
+                              </span>
+                              <span className="font-bold text-[#0F172A]">{c.name}</span>
+                              <span className="text-[#64748B] tabular-nums">(Stmt: {c.next_statement_date})</span>
+                            </div>
+                            <p className="text-[#475569] leading-snug">{c.reporting_warning}</p>
                           </div>
-                          <p className="text-[#475569] leading-snug">{c.reporting_warning}</p>
+                          <CalendarAlertButtons
+                            googleCalendarUrl={c.google_calendar_url}
+                            onGoogleCalendar={() => onGoogleCalendar(c.name, recommendedPay)}
+                            onDownloadIcs={() => onDownloadIcs(c.name, recommendedPay, stmtIdx)}
+                          />
                         </div>
-                        <CalendarAlertButtons
-                          googleCalendarUrl={c.google_calendar_url}
-                          onGoogleCalendar={() => onGoogleCalendar(c.name, recommendedPay)}
-                          onDownloadIcs={() => onDownloadIcs(c.name, recommendedPay, stmtIdx)}
-                        />
-                      </div>
-                    )
-                  })}
+                      )
+                    })
+                  )}
                 </div>
               </div>
             </div>

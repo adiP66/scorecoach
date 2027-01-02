@@ -36,8 +36,9 @@ _TIER_SPREADS: list[tuple[int, str, float]] = [
 ]
 
 _DISCLAIMER = (
-    "Educational heuristic estimate (not an official TransUnion CIBIL score). "
-    "Individual bank reporting windows also vary under 2026 weekly/biweekly cycles."
+    "Direction only — TransUnion CIBIL's exact scoring formula is proprietary, so ScoreCoach tracks "
+    "utilization, mix, and risk drivers without guessing point deltas. Individual bank reporting windows "
+    "also vary under 2026 weekly/biweekly cycles."
 )
 
 
@@ -167,76 +168,86 @@ def _allocate_budget(
     return [round(x, 2) for x in paid], allocated_cards, allocated_loan, monthly_interest_saved
 
 
-def _estimate_score_projection(
+def _build_score_outlook(
     req: AnalyzeRequest,
     before_overall_util: float,
     after_overall_util: float,
     before_high_cards: int,
     after_high_cards: int,
+    loan_drivers: list[str] | None = None,
+    any_loan_dpd: bool = False,
 ) -> ScoreProjection:
     current = req.current_score if req.current_score is not None else 715
     drivers: list[str] = []
-    gain_min = 0
-    gain_max = 0
+    positive_strength = 0
+    has_negative_drag = False
 
     util_drop = max(0.0, before_overall_util - after_overall_util)
-    if util_drop >= 30.0:
-        gain_min += 20
-        gain_max += 34
+    if util_drop >= 15.0:
+        positive_strength += 2
         drivers.append(f"Overall utilization drops by {util_drop:.1f}% ({before_overall_util:.1f}% → {after_overall_util:.1f}%)")
-    elif util_drop >= 15.0:
-        gain_min += 12
-        gain_max += 22
-        drivers.append(f"Overall utilization improves by {util_drop:.1f}% ({before_overall_util:.1f}% → {after_overall_util:.1f}%)")
     elif util_drop >= 5.0:
-        gain_min += 5
-        gain_max += 11
-        drivers.append(f"Modest utilization compression ({before_overall_util:.1f}% → {after_overall_util:.1f}%)")
+        positive_strength += 1
+        drivers.append(f"Overall utilization improves by {util_drop:.1f}% ({before_overall_util:.1f}% → {after_overall_util:.1f}%)")
 
     cleared_spikes = max(0, before_high_cards - after_high_cards)
     if cleared_spikes > 0:
-        gain_min += 4 * cleared_spikes
-        gain_max += 7 * cleared_spikes
+        positive_strength += 1
         drivers.append(f"Clears >30% single-card utilization spike on {cleared_spikes} card(s)")
 
     if req.cards and after_overall_util <= 10.0 and before_overall_util > 10.0:
-        gain_min += 3
-        gain_max += 6
+        positive_strength += 1
         drivers.append("Reaches prime <10% reported utilization zone")
 
-    penalty_min = 0
-    penalty_max = 0
+    if after_high_cards > 0:
+        has_negative_drag = True
+        drivers.append(f"Warning: {after_high_cards} card(s) remain >30% utilization with current budget")
+    if req.guardrails.paying_minimum_due_only and any(c.current_balance > 0 for c in req.cards):
+        has_negative_drag = True
+        drivers.append("Warning: paying only minimum due keeps revolving interest & utilization elevated")
     if req.guardrails.simulate_close_oldest_card and req.cards:
-        penalty_min += 6
-        penalty_max += 15
+        has_negative_drag = True
         drivers.append("Warning: closing oldest card shrinks credit age & total limit")
     if req.guardrails.planned_new_inquiries > 0:
         inq = req.guardrails.planned_new_inquiries
-        penalty_min += 4 * inq
-        penalty_max += 8 * inq
-        drivers.append(f"Warning: {inq} planned hard inquiry/inquiries may subtract ~{4*inq}–{8*inq} pts")
+        inq_word = "inquiry" if inq == 1 else "inquiries"
+        has_negative_drag = True
+        drivers.append(f"Warning: {inq} planned hard {inq_word} add temporary inquiry drag")
+
+    if any_loan_dpd:
+        has_negative_drag = True
+    if loan_drivers:
+        drivers.extend(loan_drivers)
 
     if not drivers:
         drivers.append("Utilization is already lean; steady on-time payments compound age & mix")
-        gain_min, gain_max = 2, 6
 
-    proj_min = max(300, min(900, current + gain_min - penalty_max))
-    proj_max = max(proj_min, min(900, current + gain_max - penalty_min))
+    if any_loan_dpd or (has_negative_drag and positive_strength == 0) or (after_high_cards > 0 and util_drop < 5.0):
+        signal_tone: str = "negative"
+        signal_label = "Score Drag Flagged"
+    elif has_negative_drag and positive_strength > 0:
+        signal_tone = "mixed"
+        signal_label = "Mixed Signals"
+    elif positive_strength >= 2:
+        signal_tone = "positive"
+        signal_label = "Strong Positive Signal"
+    elif positive_strength == 1:
+        signal_tone = "positive"
+        signal_label = "Positive Signal"
+    else:
+        signal_tone = "positive"
+        signal_label = "Steady / Clean"
 
     curr_tier, _, next_target = score_tier_info(current)
-    proj_tier, _, _ = score_tier_info((proj_min + proj_max) // 2)
     pts_to_next = max(0, next_target - current) if current < 800 else 0
 
     return ScoreProjection(
         current_score=current,
-        projected_min_score=proj_min,
-        projected_max_score=proj_max,
-        net_delta_min=proj_min - current,
-        net_delta_max=proj_max - current,
         current_tier=curr_tier,
-        projected_tier=proj_tier,
         next_tier_target=next_target,
         points_to_next_tier=pts_to_next,
+        signal_label=signal_label,
+        signal_tone=signal_tone,  # type: ignore[arg-type]
         drivers=drivers,
         disclaimer=_DISCLAIMER,
     )
@@ -402,10 +413,10 @@ def _evaluate_guardrails(
 
 def _evaluate_loans(
     loans: list[LoanInput],
-) -> tuple[LoanHealthSummary | None, list[GuardrailAlert], list[str], int, int]:
+) -> tuple[LoanHealthSummary | None, list[GuardrailAlert], list[str]]:
     """Compute credit-mix, debt-burden, and payment-history signals from user-entered loans."""
     if not loans:
-        return None, [], [], 0, 0
+        return None, [], []
 
     secured_count = sum(1 for ln in loans if ln.is_secured)
     unsecured_count = len(loans) - secured_count
@@ -415,8 +426,6 @@ def _evaluate_loans(
     alerts: list[GuardrailAlert] = []
     drivers: list[str] = []
     insights: list[str] = []
-    penalty_min = 0
-    penalty_max = 0
 
     dpd_60 = [ln for ln in loans if ln.dpd_status == "dpd_60_plus"]
     dpd_30 = [ln for ln in loans if ln.dpd_status == "dpd_30"]
@@ -424,9 +433,7 @@ def _evaluate_loans(
 
     if dpd_60:
         names = ", ".join(ln.name for ln in dpd_60)
-        penalty_min += 40
-        penalty_max += 70
-        drivers.append(f"Warning: 60+ DPD reported on {names} (~40–70 pt payment-history drag)")
+        drivers.append(f"Warning: 60+ DPD reported on {names} (severe payment-history drag)")
         insights.append(f"Clear overdue installments on {names} immediately before chasing utilization targets.")
         alerts.append(
             GuardrailAlert(
@@ -439,9 +446,7 @@ def _evaluate_loans(
         )
     elif dpd_30:
         names = ", ".join(ln.name for ln in dpd_30)
-        penalty_min += 22
-        penalty_max += 42
-        drivers.append(f"Warning: 30+ DPD reported on {names} (~22–42 pt payment-history drag)")
+        drivers.append(f"Warning: 30+ DPD reported on {names} (major payment-history drag)")
         insights.append(f"Bring {names} current and enable autopay (NACH/UPI) to stop repeat DPD marks.")
         alerts.append(
             GuardrailAlert(
@@ -492,13 +497,12 @@ def _evaluate_loans(
         any_dpd_flagged=any_dpd,
         insights=insights,
     )
-    return summary, alerts, drivers, penalty_min, penalty_max
+    return summary, alerts, drivers
 
 
 def build_home_loan_bridge(
     loan: HomeLoanInput,
     current_score: int,
-    projected_max_score: int,
 ) -> HomeLoanBridge:
     """Compute existing-lender rate conversion savings across CIBIL tiers."""
     current_emi = compute_emi(loan.outstanding_principal, loan.current_rate_pct, loan.remaining_tenure_years)
@@ -523,14 +527,13 @@ def build_home_loan_bridge(
             }
         )
 
-    _, proj_spread, _ = score_tier_info(projected_max_score)
-    if proj_spread < curr_spread:
-        target_rate = round(prime_base + proj_spread, 2)
-        readiness = f"Unlocks lower {projected_max_score}+ bracket! Ask your existing bank for internal rate conversion before switching banks."
-    elif current_score < 800:
+    if current_score < 800:
         _, next_spread, _ = score_tier_info(next_target)
         target_rate = round(prime_base + next_spread, 2)
-        readiness = f"Close to {next_target}+ tier ({next_target - current_score} pts away). Keep utilization <10% for 1–2 billing cycles, then request rate conversion."
+        readiness = (
+            f"Next bracket is {next_target}+ ({next_target - current_score} pts away). "
+            f"Keep card utilization <10% across 1–2 billing cycles, then request internal rate conversion."
+        )
     else:
         target_rate = loan.current_rate_pct
         readiness = "Already in 800+ prime bracket — ready to negotiate rate conversion or match competing PSU/private sanction offers directly."
@@ -613,7 +616,7 @@ def analyze_profile(req: AnalyzeRequest) -> AnalyzeResponse:
     if req.mode == "thin_file":
         tf_plan = build_thin_file_plan(req.thin_file)
         hl_bridge = (
-            build_home_loan_bridge(req.home_loan, 700, 760)
+            build_home_loan_bridge(req.home_loan, 700)
             if req.home_loan is not None
             else None
         )
@@ -715,11 +718,17 @@ def analyze_profile(req: AnalyzeRequest) -> AnalyzeResponse:
     else:
         rationale = "Add card balances or an extra monthly budget to compute a payoff split."
 
-    projection = _estimate_score_projection(
-        req, before_util, after_util, before_high_cards, after_high_cards
-    )
-    loan_health, loan_alerts, loan_drivers, loan_pen_min, loan_pen_max = _evaluate_loans(req.loans)
+    loan_health, loan_alerts, loan_drivers = _evaluate_loans(req.loans)
     any_loan_dpd = bool(loan_health and loan_health.any_dpd_flagged)
+    projection = _build_score_outlook(
+        req,
+        before_util,
+        after_util,
+        before_high_cards,
+        after_high_cards,
+        loan_drivers=loan_drivers,
+        any_loan_dpd=any_loan_dpd,
+    )
     alerts = _evaluate_guardrails(
         req,
         total_limit,
@@ -730,25 +739,10 @@ def analyze_profile(req: AnalyzeRequest) -> AnalyzeResponse:
     )
     if loan_alerts:
         alerts = loan_alerts + alerts
-    if loan_drivers or loan_pen_min or loan_pen_max:
-        adj_min = max(300, projection.projected_min_score - loan_pen_max)
-        adj_max = max(adj_min, projection.projected_max_score - loan_pen_min)
-        adj_tier, _, _ = score_tier_info((adj_min + adj_max) // 2)
-        projection = projection.model_copy(
-            update={
-                "projected_min_score": adj_min,
-                "projected_max_score": adj_max,
-                "net_delta_min": adj_min - projection.current_score,
-                "net_delta_max": adj_max - projection.current_score,
-                "projected_tier": adj_tier,
-                "drivers": projection.drivers + loan_drivers,
-            }
-        )
     hl_bridge = (
         build_home_loan_bridge(
             req.home_loan,
             projection.current_score,
-            projection.projected_max_score,
         )
         if req.home_loan is not None
         else None

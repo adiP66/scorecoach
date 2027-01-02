@@ -107,17 +107,14 @@ class GuardrailAlert(BaseModel):
 
 
 class ScoreProjection(BaseModel):
-    """Heuristic 30-45 day directional score impact (explicitly educational)."""
+    """Factual score bracket status and directional driver outlook (no invented point deltas)."""
 
     current_score: int
-    projected_min_score: int
-    projected_max_score: int
-    net_delta_min: int
-    net_delta_max: int
     current_tier: str
-    projected_tier: str
     next_tier_target: int
     points_to_next_tier: int
+    signal_label: str
+    signal_tone: Literal["positive", "mixed", "negative"]
     drivers: list[str]
     disclaimer: str
 

@@ -79,7 +79,7 @@ export function ArchitectureStep({ onBackToApp }: { onBackToApp: () => void }) {
               </div>
               <div className="text-sm font-bold text-[#0F172A]">2. FastAPI + CRIF Engine</div>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Stateless REST endpoints (/api/analyze, /api/crif/pull, /api/crif/parse-pdf, /api/reminder, /api/coach, /api/events) backed by Pydantic v2 and a 16-test pytest suite.
+                Stateless REST endpoints (/api/analyze, /api/crif/pull, /api/crif/parse-pdf, /api/reminder, /api/coach, /api/events) backed by Pydantic v2 and a 17-test pytest suite.
               </p>
             </div>
 

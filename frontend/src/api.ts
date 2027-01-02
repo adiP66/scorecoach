@@ -48,6 +48,30 @@ export async function fetchPresets(): Promise<PresetProfile[]> {
   return res.json()
 }
 
+async function parseApiError(res: Response, fallback: string): Promise<string> {
+  const raw = await res.text().catch(() => '')
+  if (!raw) return fallback
+  try {
+    const data = JSON.parse(raw) as { detail?: unknown }
+    if (typeof data?.detail === 'string' && data.detail.trim()) {
+      return data.detail
+    }
+    if (Array.isArray(data?.detail) && data.detail.length > 0) {
+      const msgs = data.detail
+        .map((item) =>
+          item && typeof item === 'object' && 'msg' in item && typeof item.msg === 'string'
+            ? item.msg
+            : null,
+        )
+        .filter((m): m is string => Boolean(m))
+      if (msgs.length > 0) return msgs.join('; ')
+    }
+  } catch {
+    // Non-JSON text error body
+  }
+  return raw.slice(0, 240)
+}
+
 export async function analyzeProfile(payload: AnalyzeRequest): Promise<AnalyzeResponse> {
   const res = await fetch(`${API_BASE}/api/analyze`, {
     method: 'POST',
@@ -55,8 +79,7 @@ export async function analyzeProfile(payload: AnalyzeRequest): Promise<AnalyzeRe
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const errText = await res.text()
-    throw new Error(errText || 'Failed to analyze profile')
+    throw new Error(await parseApiError(res, 'Failed to analyze profile'))
   }
   return res.json()
 }
@@ -73,8 +96,7 @@ export async function askCoach(
     body: JSON.stringify({ profile, question, intent, history }),
   })
   if (!res.ok) {
-    const errText = await res.text()
-    throw new Error(errText || 'Coach request failed')
+    throw new Error(await parseApiError(res, 'Coach request failed'))
   }
   return res.json()
 }
@@ -86,8 +108,7 @@ export async function pullCrifBureau(payload: CrifPullRequest): Promise<CrifBure
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const data = await res.json().catch(() => null)
-    throw new Error(data?.detail || 'CRIF bureau pull failed')
+    throw new Error(await parseApiError(res, 'CRIF bureau pull failed'))
   }
   return res.json()
 }
@@ -103,8 +124,7 @@ export async function parseCrifPdf(file: File, password?: string): Promise<CrifB
     body: form,
   })
   if (!res.ok) {
-    const data = await res.json().catch(() => null)
-    throw new Error(data?.detail || 'Could not parse CRIF PDF report')
+    throw new Error(await parseApiError(res, 'Could not parse CRIF PDF report'))
   }
   return res.json()
 }
@@ -123,7 +143,9 @@ export async function downloadReminderIcs(
       statement_day: statementDay,
     }),
   })
-  if (!res.ok) throw new Error('Failed to generate .ics calendar alert')
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Failed to generate .ics calendar alert'))
+  }
   const blob = await res.blob()
   const disposition = res.headers.get('Content-Disposition') || ''
   const match = disposition.match(/filename="([^"]+)"/)

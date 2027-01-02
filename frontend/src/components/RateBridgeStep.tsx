@@ -100,15 +100,15 @@ export function RateBridgeStep({ request, result, onBack, onSureBridgeClick }: R
                 </thead>
                 <tbody className="divide-y divide-[#E2EAE4]">
                   {bridge.tier_roadmap.map((row) => {
-                    const isProjected =
-                      proj && proj.projected_max_score >= row.min_score && proj.current_score < row.min_score
+                    const isNextTier =
+                      proj && proj.points_to_next_tier > 0 && proj.next_tier_target === row.min_score
                     return (
-                      <tr key={row.tier} className={isProjected ? 'bg-[#ECFDF5] font-semibold' : ''}>
+                      <tr key={row.tier} className={isNextTier ? 'bg-[#ECFDF5] font-semibold' : ''}>
                         <td className="py-3 pr-4 text-[#0F172A]">
                           {row.tier}
-                          {isProjected && (
+                          {isNextTier && (
                             <span className="ml-2 rounded-full bg-[#16A34A] px-2 py-0.5 text-xs font-bold text-white">
-                              Unlocked
+                              Next Target
                             </span>
                           )}
                         </td>

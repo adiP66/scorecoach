@@ -62,6 +62,7 @@ export function EntryStep({
   const entrySliderMax = Math.max(150_000, Math.ceil(totalCardBalance / 1000) * 1000)
 
   const addCard = () => {
+    if (request.cards.length >= 10) return
     const newCard: CreditCardInput = {
       name: `Card ${request.cards.length + 1}`,
       credit_limit: 100_000,
@@ -79,6 +80,7 @@ export function EntryStep({
   }
 
   const addLoan = () => {
+    if (loans.length >= 10) return
     const newLoan: LoanInput = {
       name: `Loan ${loans.length + 1}`,
       loan_type: 'personal',
@@ -296,12 +298,13 @@ export function EntryStep({
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                  Cards ({request.cards.length})
+                  Cards ({request.cards.length}/10)
                 </span>
                 <button
                   type="button"
+                  disabled={request.cards.length >= 10}
                   onClick={addCard}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7] disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Card
                 </button>
@@ -312,6 +315,7 @@ export function EntryStep({
                   <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                     <input
                       type="text"
+                      maxLength={60}
                       value={card.name}
                       onChange={(e) => updateCard(idx, { name: e.target.value })}
                       className="w-full sm:w-52 min-w-0 rounded-lg border px-2.5 py-1.5 text-base sm:text-sm font-semibold"
@@ -399,7 +403,7 @@ export function EntryStep({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                    Loans ({loans.length})
+                    Loans ({loans.length}/10)
                   </span>
                   <span className="mt-0.5 block text-xs text-[#94A3B8] sm:mt-0 sm:ml-2 sm:inline">
                     Optional · affects credit mix, EMI load &amp; DPD payment history
@@ -407,8 +411,9 @@ export function EntryStep({
                 </div>
                 <button
                   type="button"
+                  disabled={loans.length >= 10}
                   onClick={addLoan}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#DCFCE7] disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Loan
                 </button>
@@ -425,6 +430,7 @@ export function EntryStep({
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                       <input
                         type="text"
+                        maxLength={60}
                         value={loan.name}
                         onChange={(e) => updateLoan(idx, { name: e.target.value })}
                         className="w-full sm:w-52 min-w-0 rounded-lg border px-2.5 py-1.5 text-base sm:text-sm font-semibold"

@@ -34,9 +34,11 @@ def _format_context(req: AnalyzeRequest, plan: AnalyzeResponse) -> str:
         if plan.score_projection:
             sp = plan.score_projection
             lines.append(
-                f"Score: {sp.current_score} ({sp.current_tier}) -> projected {sp.projected_min_score}-{sp.projected_max_score} "
-                f"({sp.projected_tier}), next bracket: {sp.next_tier_target}+ ({sp.points_to_next_tier} pts away)"
+                f"Score: {sp.current_score} ({sp.current_tier}), next bracket: {sp.next_tier_target}+ "
+                f"({sp.points_to_next_tier} pts away), directional outlook: {sp.signal_label}"
             )
+            if sp.drivers:
+                lines.append("Score drivers: " + "; ".join(sp.drivers))
         total_to_30 = sum(cp.pay_to_under_30_inr for cp in plan.card_plans)
         total_to_10 = sum(cp.pay_to_under_10_inr for cp in plan.card_plans)
         if plan.card_plans:
