@@ -100,7 +100,8 @@ def test_fastapi_endpoints_and_funnel_tracking(tmp_path, monkeypatch):
         assert analyze_resp.status_code == 200
         body = analyze_resp.json()
         assert body["score_projection"]["current_score"] == 712
-        assert body["score_projection"]["signal_tone"] in {"positive", "mixed", "negative"}
+        assert body["score_projection"]["signal_tone"] == "negative"
+        assert body["score_projection"]["signal_label"] == "Score Drag Flagged"
         assert body["allocation"]["allocated_to_cards_inr"] == 25000.0
 
         ics_resp = client.post(
@@ -494,7 +495,7 @@ def test_pre_deploy_guards_and_midpoint_tier(tmp_path, monkeypatch):
     from fastapi import HTTPException
     from app.main import _COACH_HITS, _resolve_spa_file
 
-    # 1. Mixed signals when utilization drops to 0% alongside 2 planned hard inquiries (no fake +pts)
+    # 1. 3-signal behavior: inquiry cooldown -> Score Drag Flagged; safe window -> Positive Signal
     req = AnalyzeRequest(
         mode="cardholder",
         current_score=712,
@@ -504,14 +505,22 @@ def test_pre_deploy_guards_and_midpoint_tier(tmp_path, monkeypatch):
             CreditCardInput(name="HDFC Millennia", credit_limit=120_000, current_balance=78_000, statement_day=18, apr_pct=42.0),
             CreditCardInput(name="ICICI Amazon Pay", credit_limit=80_000, current_balance=36_000, statement_day=24, apr_pct=40.0),
         ],
-        guardrails=GuardrailToggles(planned_new_inquiries=2),
+        guardrails=GuardrailToggles(planned_new_inquiries=2, applying_for_loan_soon=True),
     )
     res = analyze_profile(req)
     assert res.score_projection is not None
     assert res.score_projection.current_tier.startswith("700–749")
-    assert res.score_projection.signal_tone == "mixed"
-    assert res.score_projection.signal_label == "Mixed Signals"
+    assert res.score_projection.signal_tone == "negative"
+    assert res.score_projection.signal_label == "Score Drag Flagged"
     assert any("inquiry" in d.lower() for d in res.score_projection.drivers)
+
+    safe_req = req.model_copy(
+        update={"guardrails": GuardrailToggles(planned_new_inquiries=2, applying_for_loan_soon=False)}
+    )
+    safe_res = analyze_profile(safe_req)
+    assert safe_res.score_projection is not None
+    assert safe_res.score_projection.signal_tone == "positive"
+    assert safe_res.score_projection.signal_label == "Positive Signal"
 
     # 2. SPA static resolver returns 404 for unknown /api/* paths and serves index.html for UI paths
     (tmp_path / "index.html").write_text("<html>ok</html>", encoding="utf-8")

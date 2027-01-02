@@ -180,7 +180,8 @@ def _build_score_outlook(
     current = req.current_score if req.current_score is not None else 715
     drivers: list[str] = []
     positive_strength = 0
-    has_negative_drag = False
+    has_active_drag = False
+    has_mild_inquiry_note = False
 
     util_drop = max(0.0, before_overall_util - after_overall_util)
     if util_drop >= 15.0:
@@ -200,43 +201,48 @@ def _build_score_outlook(
         drivers.append("Reaches prime <10% reported utilization zone")
 
     if after_high_cards > 0:
-        has_negative_drag = True
+        has_active_drag = True
         drivers.append(f"Warning: {after_high_cards} card(s) remain >30% utilization with current budget")
     if req.guardrails.paying_minimum_due_only and any(c.current_balance > 0 for c in req.cards):
-        has_negative_drag = True
+        has_active_drag = True
         drivers.append("Warning: paying only minimum due keeps revolving interest & utilization elevated")
     if req.guardrails.simulate_close_oldest_card and req.cards:
-        has_negative_drag = True
+        has_active_drag = True
         drivers.append("Warning: closing oldest card shrinks credit age & total limit")
     if req.guardrails.planned_new_inquiries > 0:
         inq = req.guardrails.planned_new_inquiries
         inq_word = "inquiry" if inq == 1 else "inquiries"
-        has_negative_drag = True
-        drivers.append(f"Warning: {inq} planned hard {inq_word} add temporary inquiry drag")
+        in_cooldown = (
+            inq >= 3
+            or after_high_cards > 0
+            or after_overall_util > 30.0
+            or any_loan_dpd
+            or req.guardrails.applying_for_loan_soon
+        )
+        if in_cooldown:
+            has_active_drag = True
+            drivers.append(f"Warning: {inq} planned hard {inq_word} trigger inquiry cooldown drag")
+        else:
+            has_mild_inquiry_note = True
+            drivers.append(f"Note: {inq} planned hard {inq_word} — space apart after lower balance reports")
 
     if any_loan_dpd:
-        has_negative_drag = True
+        has_active_drag = True
     if loan_drivers:
         drivers.extend(loan_drivers)
 
     if not drivers:
         drivers.append("Utilization is already lean; steady on-time payments compound age & mix")
 
-    if any_loan_dpd or (has_negative_drag and positive_strength == 0) or (after_high_cards > 0 and util_drop < 5.0):
-        signal_tone: str = "negative"
+    if has_active_drag:
+        signal_tone = "negative"
         signal_label = "Score Drag Flagged"
-    elif has_negative_drag and positive_strength > 0:
-        signal_tone = "mixed"
-        signal_label = "Mixed Signals"
-    elif positive_strength >= 2:
+    elif positive_strength >= 2 and not has_mild_inquiry_note:
         signal_tone = "positive"
         signal_label = "Strong Positive Signal"
-    elif positive_strength == 1:
-        signal_tone = "positive"
-        signal_label = "Positive Signal"
     else:
         signal_tone = "positive"
-        signal_label = "Steady / Clean"
+        signal_label = "Positive Signal"
 
     curr_tier, _, next_target = score_tier_info(current)
     pts_to_next = max(0, next_target - current) if current < 800 else 0
@@ -246,7 +252,7 @@ def _build_score_outlook(
         current_tier=curr_tier,
         next_tier_target=next_target,
         points_to_next_tier=pts_to_next,
-        signal_label=signal_label,
+        signal_label=signal_label,  # type: ignore[arg-type]
         signal_tone=signal_tone,  # type: ignore[arg-type]
         drivers=drivers,
         disclaimer=_DISCLAIMER,

@@ -248,8 +248,8 @@ export function CoachStep({
   const signalPillClass =
     proj?.signal_tone === 'negative'
       ? 'border-rose-200 bg-rose-50 text-rose-700'
-      : proj?.signal_tone === 'mixed'
-        ? 'border-amber-200 bg-amber-50 text-amber-800'
+      : proj?.signal_label === 'Strong Positive Signal'
+        ? 'border-[#16A34A]/40 bg-[#DCFCE7] text-[#14532D]'
         : 'border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D]'
 
   return (

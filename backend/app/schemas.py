@@ -113,8 +113,8 @@ class ScoreProjection(BaseModel):
     current_tier: str
     next_tier_target: int
     points_to_next_tier: int
-    signal_label: str
-    signal_tone: Literal["positive", "mixed", "negative"]
+    signal_label: Literal["Score Drag Flagged", "Positive Signal", "Strong Positive Signal"]
+    signal_tone: Literal["positive", "negative"]
     drivers: list[str]
     disclaimer: str
 

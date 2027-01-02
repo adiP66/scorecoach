@@ -102,8 +102,8 @@ export interface ScoreProjection {
   current_tier: string
   next_tier_target: number
   points_to_next_tier: number
-  signal_label: string
-  signal_tone: 'positive' | 'mixed' | 'negative'
+  signal_label: 'Score Drag Flagged' | 'Positive Signal' | 'Strong Positive Signal'
+  signal_tone: 'positive' | 'negative'
   drivers: string[]
   disclaimer: string
 }
